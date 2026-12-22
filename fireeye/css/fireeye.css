@@ -243,4 +243,70 @@ h1 {
     font-size: 0.9rem; 
     color: rgba(255, 255, 255, 0.5); 
 }
-    
+
+/* Yılbaşı teması (FireEye alt sayfaları) */
+body.holiday {
+    background-image: radial-gradient(circle at 50% 20%, rgba(232, 185, 73, 0.18) 0%, transparent 60%);
+}
+body.holiday .app-icon {
+    box-shadow: 0 8px 28px rgba(232, 185, 73, 0.45);
+}
+body.holiday .back-btn:hover { color: #e8b949; }
+body.holiday .nav-tabs a.active {
+    background: rgba(232, 185, 73, 0.14);
+    border-bottom-color: #e8b949;
+}
+body.holiday .btn-download {
+    box-shadow: 0 6px 22px rgba(232, 185, 73, 0.4);
+}
+body.holiday .container {
+    border-color: rgba(232, 185, 73, 0.28);
+}
+#feHolidayRibbon {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #e5484d, #e8b949, #2fbf71, #e8b949, #e5484d);
+    z-index: 1000;
+    pointer-events: none;
+}
+body.holiday #feHolidayRibbon { display: block; }
+#feHolidaySnow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    display: none;
+}
+body.holiday #feHolidaySnow { display: block; }
+#feHolidayBtn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(20, 20, 25, 0.75);
+    color: #fff;
+    cursor: pointer;
+    z-index: 1001;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s, background 0.2s;
+}
+#feHolidayBtn:hover { border-color: rgba(255, 255, 255, 0.28); }
+#feHolidayBtn[aria-pressed="true"] {
+    border-color: rgba(232, 185, 73, 0.45);
+    background: rgba(232, 185, 73, 0.12);
+}
+

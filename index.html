@@ -684,7 +684,24 @@
         body.holiday .corp-header { border-bottom-color: var(--accent-border); }
         body.holiday .corp-logo-container {
             box-shadow: 0 0 0 2px var(--accent-soft), 0 0 22px -6px var(--accent);
+            overflow: visible;
+            position: relative;
         }
+        body.holiday .corp-logo-container img { border-radius: 13px; }
+        .xmas-hat {
+            display: none;
+            position: absolute;
+            top: -15px;
+            right: -11px;
+            width: 42px;
+            height: 42px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 44C18 30 30 12 46 10c4-1 6 2 4 6-6 14-2 22 4 26Z' fill='%23d92b2b'/%3E%3Cpath d='M46 10c6-2 12 0 13 6 1 5-3 8-7 6' fill='%23d92b2b'/%3E%3Crect x='8' y='40' width='50' height='12' rx='6' fill='%23ffffff'/%3E%3Ccircle cx='59' cy='16' r='5.5' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+            transform: rotate(10deg);
+            pointer-events: none;
+            z-index: 2;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+        }
+        body.holiday .xmas-hat { display: block; }
         #holiday-ribbon {
             display: none;
             position: fixed;
@@ -969,6 +986,7 @@
         <div class="corp-header">
             <div class="corp-logo-container">
                 <img src="technostudios_logo.jpg" alt="TechnoStudios Logo">
+                <span class="xmas-hat" aria-hidden="true"></span>
             </div>
             <div class="corp-title-box">
                 <h1>TechnoStudios</h1>
@@ -1427,6 +1445,8 @@
         const HOLIDAY_KEY = 'ts-holiday';
         let holidayRAF = null;
         let holidayFlakes = [];
+        let holidayBurst = [];
+        const HOLIDAY_BURST_COLORS = ['#ffffff', '#e8b949', '#e5484d', '#2fbf71', '#9ad7ff'];
 
         function isHolidaySeason(date) {
             const d = date || new Date();
@@ -1457,11 +1477,38 @@
 
         function stopHolidaySnow() {
             if (holidayRAF) { cancelAnimationFrame(holidayRAF); holidayRAF = null; }
+            holidayBurst = [];
             const c = document.getElementById('holiday-snow');
             if (c && c.getContext) {
                 try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {}
             }
         }
+
+        function spawnHolidayBurst(x, y) {
+            if (!document.body.classList.contains('holiday')) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const n = 14 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < n; i++) {
+                const a = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+                const sp = 1.4 + Math.random() * 3.6;
+                holidayBurst.push({
+                    x: x, y: y,
+                    vx: Math.cos(a) * sp,
+                    vy: Math.sin(a) * sp - 0.8,
+                    r: 1.2 + Math.random() * 2.2,
+                    life: 1,
+                    decay: 0.014 + Math.random() * 0.016,
+                    color: HOLIDAY_BURST_COLORS[Math.floor(Math.random() * HOLIDAY_BURST_COLORS.length)]
+                });
+            }
+            if (holidayBurst.length > 160) holidayBurst.splice(0, holidayBurst.length - 160);
+        }
+
+        document.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+            spawnHolidayBurst(e.clientX, e.clientY);
+        }, { passive: true });
 
         function startHolidaySnow() {
             const c = document.getElementById('holiday-snow');
@@ -1508,6 +1555,22 @@
                         : 'rgba(255, 255, 255,' + f.alpha + ')';
                     ctx.fill();
                 }
+                for (let i = holidayBurst.length - 1; i >= 0; i--) {
+                    const p = holidayBurst[i];
+                    p.vy += 0.07 * dt;
+                    p.vx *= 0.986;
+                    p.vy *= 0.99;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.life -= p.decay * dt;
+                    if (p.life <= 0) { holidayBurst.splice(i, 1); continue; }
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * (0.5 + p.life * 0.5), 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
                 holidayRAF = requestAnimationFrame(frame);
             }
             holidayRAF = requestAnimationFrame(frame);

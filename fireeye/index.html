@@ -4298,6 +4298,8 @@
         const HOLIDAY_KEY = 'ts-holiday';
         let holidayRAF = null;
         let holidayFlakes = [];
+        let holidayBurst = [];
+        const HOLIDAY_BURST_COLORS = ['#ffffff', '#e8b949', '#e5484d', '#2fbf71', '#9ad7ff'];
 
         function isHolidaySeason(date) {
             const d = date || new Date();
@@ -4327,11 +4329,38 @@
 
         function stopHolidaySnow() {
             if (holidayRAF) { cancelAnimationFrame(holidayRAF); holidayRAF = null; }
+            holidayBurst = [];
             const c = document.getElementById('holidaySnow');
             if (c && c.getContext) {
                 try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {}
             }
         }
+
+        function spawnHolidayBurst(x, y) {
+            if (!document.body.classList.contains('holiday')) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const n = 14 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < n; i++) {
+                const a = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+                const sp = 1.4 + Math.random() * 3.6;
+                holidayBurst.push({
+                    x: x, y: y,
+                    vx: Math.cos(a) * sp,
+                    vy: Math.sin(a) * sp - 0.8,
+                    r: 1.2 + Math.random() * 2.2,
+                    life: 1,
+                    decay: 0.014 + Math.random() * 0.016,
+                    color: HOLIDAY_BURST_COLORS[Math.floor(Math.random() * HOLIDAY_BURST_COLORS.length)]
+                });
+            }
+            if (holidayBurst.length > 160) holidayBurst.splice(0, holidayBurst.length - 160);
+        }
+
+        document.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+            spawnHolidayBurst(e.clientX, e.clientY);
+        }, { passive: true });
 
         function startHolidaySnow() {
             const c = document.getElementById('holidaySnow');
@@ -4378,6 +4407,22 @@
                         : 'rgba(255, 255, 255,' + f.alpha + ')';
                     ctx.fill();
                 }
+                for (let i = holidayBurst.length - 1; i >= 0; i--) {
+                    const p = holidayBurst[i];
+                    p.vy += 0.07 * dt;
+                    p.vx *= 0.986;
+                    p.vy *= 0.99;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.life -= p.decay * dt;
+                    if (p.life <= 0) { holidayBurst.splice(i, 1); continue; }
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * (0.5 + p.life * 0.5), 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
                 holidayRAF = requestAnimationFrame(frame);
             }
             holidayRAF = requestAnimationFrame(frame);
