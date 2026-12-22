@@ -84,6 +84,10 @@ const unsigned long PAIRING_SCREEN_MS      = 20UL * 1000UL;
 #define BUZZER_PIN     D1
 #define MQ2_PIN        A1
 
+// Test sirasinda gercek duman yerine seri porttan gaz degeri enjekte etmek icin.
+// Teslimattan once 0 yapilmali (veya bu blok kaldirilmali).
+#define ENABLE_TEST_HOOKS 0
+
 // ------------------------- ESIK / SURE AYARLARI -------------------------
 int GAS_THRESHOLD = 4000;
 int GAS_CLEAR_MARGIN = 300;
@@ -171,6 +175,9 @@ unsigned long silenceStartTime  = 0;
 float lastTemp = NAN;
 float lastHum  = NAN;
 int   lastGasValue = 0;
+#if ENABLE_TEST_HOOKS
+int   testGasOverride = -1;   // >=0 ise gercek ADC yerine bu deger kullanilir
+#endif
 
 bool rtcOk = false;
 
@@ -803,6 +810,9 @@ void loop() {
   maybeReconnectWifi();
 
   lastGasValue = readGasMedian();
+#if ENABLE_TEST_HOOKS
+  if (testGasOverride >= 0) lastGasValue = testGasOverride;
+#endif
   readDhtIfDue();
 
   // --- Sunucu isleri: sadece kuyruga birakilir, bekleme yok ---
@@ -977,6 +987,15 @@ bool displayNow(DateTime &out) {
   return true;
 }
 
+String clockString() {
+  DateTime dt;
+  if (!displayNow(dt)) return "YOK";
+  char b[24];
+  snprintf(b, sizeof(b), "%02d/%02d/%04d %02d:%02d:%02d",
+           dt.day(), dt.month(), dt.year(), dt.hour(), dt.minute(), dt.second());
+  return String(b);
+}
+
 void updateCountdown() {
   if (millis() - silenceStartTime >= SILENCE_WAIT_MS) {
     if (lastGasValue >= GAS_THRESHOLD) {
@@ -1030,17 +1049,18 @@ bool isAuthorizedCard() {
 }
 
 void handleAppConnection() {
-  if (!appClient || !appClient.connected()) {
-    WiFiClient newClient = tcpServer.available();
-    if (newClient) {
-      appClient = newClient;
-      Serial.println("Uygulama baglandi.");
-    }
+  // Yeni biri baglanirsa eskisini birak, yenisini al
+  WiFiClient newClient = tcpServer.available();
+  if (newClient) {
+    if (appClient) appClient.stop();
+    appClient = newClient;
+    Serial.println("Uygulama baglandi.");
   }
 
-  if (appClient && appClient.connected() && appClient.available()) {
+  if (appClient && appClient.available()) {
     String line = appClient.readStringUntil('\n');
     line.trim();
+    Serial.println("Uygulamadan komut geldi.");
     processCommand(line, true);
   }
 }
@@ -1200,7 +1220,7 @@ void processCommand(String cmd, bool fromApp) {
     storePass = pendingPassword;
     prefs.putString("pass", storePass);
     Serial.println("Sifre alindi, baglaniliyor...");
-    connectToWifi(pendingSSID, pendingPassword);
+    connectToWifi(storeSsid, storePass);
 
   } else if (cmd.equalsIgnoreCase("sicaklik")) {
     if (isnan(lastTemp)) respond("SICAKLIK:--", fromApp);
@@ -1239,6 +1259,25 @@ void processCommand(String cmd, bool fromApp) {
     respond("SUNUCU:" + String(serverOnline ? "BAGLI" : "KOPUK") +
             ";IP:" + WiFi.localIP().toString(), fromApp);
 
+  } else if (cmd.equalsIgnoreCase("saat")) {
+    respond("SAAT:" + clockString(), fromApp);
+
+#if ENABLE_TEST_HOOKS
+  } else if (cmd.startsWith("testgaz:")) {
+    int v = cmd.substring(8).toInt();
+    testGasOverride = (v < 0) ? -1 : constrain(v, 0, 4095);
+    respond("TESTGAZ:" + String(testGasOverride), fromApp);
+
+  } else if (cmd.equalsIgnoreCase("testreset")) {
+    testGasOverride = -1;
+    digitalWrite(BUZZER_PIN, LOW);
+    buzzerOffAt = 0;
+    currentState = STATE_NORMAL;
+    resetGasDetection();
+    notifyApp("DURUM:NORMAL");
+    respond("TESTRESET:OK", fromApp);
+#endif
+
   } else {
     Serial.print("Bilinmeyen komut: ");
     Serial.println(cmd);
@@ -1250,7 +1289,14 @@ void respond(String msg, bool fromApp) {
   if (fromApp && appClient && appClient.connected()) {
     appClient.println(msg);
   }
-  httpSendPayload(msg);
+  // Yalnizca durum/telemetri payload'larini buluta yaz; ESIK:400, WIFI:BAGLANDI gibi
+  // komut cevaplari son telemetrinin onune gecmesin.
+  String up = msg;
+  up.toUpperCase();
+  if (up.startsWith("TELEMETRI;") || up.startsWith("DURUM:") ||
+      up.startsWith("ALARM") || up.startsWith("KALAN=")) {
+    httpSendPayload(msg);
+  }
 }
 
 // Eslestirme cevaplari: sunucuya GONDERILMEZ (henuz gecerli token olmayabilir)
@@ -1268,6 +1314,7 @@ void maybeReconnectWifi() {
   if (WiFi.status() == WL_CONNECTED) return;
   if (storeSsid.length() == 0) return;
   if (wifiConnecting) return;
+  if (WiFi.softAPgetStationNum() > 0) return;  // telefon karta bagliyken arama yapma
   if (millis() - lastTry < 30000UL) return;
   lastTry = millis();
   Serial.println("[WiFi] yeniden baglanma denemesi...");
@@ -1296,6 +1343,8 @@ void beginWifiConnect(const String& ssid, const String& pass) {
   if (ssid.length() == 0) return;
   Serial.print("Wi-Fi'a baglaniliyor: ");
   Serial.println(ssid);
+  WiFi.setAutoReconnect(false);
+  WiFi.disconnect();
   WiFi.begin(ssid.c_str(), pass.c_str());
   wifiConnecting = true;
   wifiConnectStart = millis();
@@ -1316,6 +1365,7 @@ void serviceWifiConnect() {
   if (millis() - wifiConnectStart >= 15000UL) {
     wifiConnecting = false;
     Serial.println("Wi-Fi baglanamadi, tekrar dene.");
+    WiFi.disconnect();
     notifyApp("WIFI:HATA");
   }
 }
@@ -1363,6 +1413,13 @@ void syncRtcFromNtpIfDue() {
   struct tm t;
   if (!getLocalTime(&t, 20)) return;
   if (t.tm_year + 1900 < 2024) return;
+
+  if (!ntpSyncedOnce) {
+    char ts[32];
+    strftime(ts, sizeof(ts), "%d/%m/%Y %H:%M:%S", &t);
+    Serial.print("NTP saati alindi: ");
+    Serial.println(ts);
+  }
 
   DateTime ntpTime(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
                    t.tm_hour, t.tm_min, t.tm_sec);

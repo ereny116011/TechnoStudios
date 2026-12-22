@@ -28,7 +28,7 @@
             <a href="https://api.technoweb.win/release/latest/download" class="btn-download">
                 FireEye APK İndir
             </a>
-            <p class="file-info" id="fileInfoText">Sürüm: En Güncel Sürüm | Android 8.0+ Uyumluluğu</p>
+            <p class="file-info" id="fileInfoText">Sürüm: En Güncel Sürüm | Android 7.0+ Uyumluluğu</p>
         </div>
     </div>
 
@@ -41,7 +41,7 @@
             .then(res => res.ok ? res.json() : null)
             .then(data => {
                 if (data && data.version) {
-                    infoEl.textContent = 'Sürüm: ' + data.version + ' | Android 8.0+ Uyumluluğu';
+                    infoEl.textContent = 'Sürüm: ' + data.version + ' | Android 7.0+ Uyumluluğu';
                 }
             })
             .catch(() => {})

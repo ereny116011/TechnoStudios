@@ -665,6 +665,53 @@
             .corp-header { flex-direction: column; text-align: center; }
             .enterprise-toolbar { top: 15px; right: 15px; flex-wrap: wrap; justify-content: flex-end; }
         }
+
+        /* Yılbaşı Teması */
+        body.holiday {
+            --accent: #e8b949;
+            --accent-soft: rgba(232, 185, 73, 0.10);
+            --accent-border: rgba(232, 185, 73, 0.30);
+            --accent-gold: #e8b949;
+            --accent-red: #e5484d;
+            --grid: rgba(232, 185, 73, 0.045);
+        }
+        body.holiday.light-mode {
+            --accent: #b8860b;
+            --accent-soft: rgba(184, 134, 11, 0.09);
+            --accent-border: rgba(184, 134, 11, 0.28);
+            --grid: rgba(184, 134, 11, 0.05);
+        }
+        body.holiday .corp-header { border-bottom-color: var(--accent-border); }
+        body.holiday .corp-logo-container {
+            box-shadow: 0 0 0 2px var(--accent-soft), 0 0 22px -6px var(--accent);
+        }
+        #holiday-ribbon {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #e5484d, #e8b949, #2fbf71, #e8b949, #e5484d);
+            z-index: 200;
+            pointer-events: none;
+        }
+        body.holiday #holiday-ribbon { display: block; }
+        #holiday-snow {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+        body.holiday #holiday-snow { display: block; }
+        #holiday-btn { font-size: 16px; line-height: 1; }
+        #holiday-btn[aria-pressed="true"] {
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+        }
     </style>
     <style id="linear-theme">
         /* ——— Linear / Vercel esintili katman ——— */
@@ -905,11 +952,16 @@
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
             <span id="txt-source">GitHub</span>
         </a>
+        <button class="tool-btn icon-only" id="holiday-btn" onclick="toggleHolidayTheme()" aria-label="Yılbaşı Teması" aria-pressed="false" title="Yılbaşı Teması">🎄</button>
         <button class="tool-btn icon-only" id="theme-btn" onclick="toggleThemeSystem()" aria-label="Tema Modu" aria-pressed="false" title="Tema Modu">
             <svg id="icon-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg id="icon-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
     </div>
+
+    <!-- Yılbaşı kar efekti -->
+    <div id="holiday-ribbon" aria-hidden="true"></div>
+    <canvas id="holiday-snow" aria-hidden="true"></canvas>
 
     <!-- Doğrudan Akış Alanı -->
     <div class="main-wrapper">
@@ -1150,6 +1202,7 @@
         const i18n = {
             tr: {
                 theme: "Tema Modu", source: "Kaynak Kod",
+                holidayOn: "Yılbaşı Teması", holidayOff: "Yılbaşı temasını kapat",
                 tabProj: "Sistem Projeleri", tabVis: "Kurumsal Vizyon", tabAbt: "Hakkımızda & Ekip",
                 version: "Sürüm v 1.1 • Stabil", goApp: "Uygulamaya Git",
                 cat: "Kategori", plat: "Platform", dev: "Geliştirici", status: "Durum",
@@ -1176,6 +1229,7 @@
             },
             en: {
                 theme: "Theme Mode", source: "Source Code",
+                holidayOn: "Holiday Theme", holidayOff: "Turn off holiday theme",
                 tabProj: "System Projects", tabVis: "Corporate Vision", tabAbt: "About Us & Team",
                 version: "Version v 1.1 • Stable", goApp: "Go to App",
                 cat: "Category", plat: "Platform", dev: "Developer", status: "Status",
@@ -1202,6 +1256,7 @@
             },
             es: {
                 theme: "Modo Tema", source: "Código Fuente",
+                holidayOn: "Tema Navideño", holidayOff: "Desactivar tema navideño",
                 tabProj: "Proyectos de Sistema", tabVis: "Visión Empresarial", tabAbt: "Nosotros y Equipo",
                 version: "Versión v 1.1 • Estable", goApp: "Ir a la Aplicación",
                 cat: "Categoría", plat: "Plataforma", dev: "Desarrollador", status: "Estado",
@@ -1299,6 +1354,10 @@
             if (modalSubtext) modalSubtext.textContent = data.modalSubDefault;
             if (modalDesc) modalDesc.textContent = data.modalDescDefault;
 
+            // Yılbaşı butonu etiketi
+            const holidayBtn = document.getElementById('holiday-btn');
+            if (holidayBtn) updateHolidayButtonLabel(holidayBtn, document.body.classList.contains('holiday'));
+
             // Yapay zeka paneli ayrı bir sözlük kullanır; dil değişince o da güncellenir.
             if (typeof window.aiApplyLang === 'function') window.aiApplyLang();
         }
@@ -1361,6 +1420,126 @@
                     });
                 }
             } catch (e) {}
+        })();
+
+
+        // --- Yılbaşı teması: Aralık'ta (ve Ocak başında) otomatik açılır, 🎄 ile açılıp kapanır ---
+        const HOLIDAY_KEY = 'ts-holiday';
+        let holidayRAF = null;
+        let holidayFlakes = [];
+
+        function isHolidaySeason(date) {
+            const d = date || new Date();
+            const m = d.getMonth();
+            return m === 11 || (m === 0 && d.getDate() <= 6);
+        }
+
+        function holidaySavedPref() {
+            try {
+                const v = localStorage.getItem(HOLIDAY_KEY);
+                return v === 'on' ? true : v === 'off' ? false : null;
+            } catch (e) { return null; }
+        }
+
+        function holidayDict() {
+            let lang = 'tr';
+            try { lang = localStorage.getItem('ts-lang') || 'tr'; } catch (e) {}
+            return i18n[lang] || i18n.tr;
+        }
+
+        function updateHolidayButtonLabel(btn, on) {
+            if (!btn) return;
+            const d = holidayDict();
+            const label = on ? d.holidayOff : d.holidayOn;
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
+        }
+
+        function stopHolidaySnow() {
+            if (holidayRAF) { cancelAnimationFrame(holidayRAF); holidayRAF = null; }
+            const c = document.getElementById('holiday-snow');
+            if (c && c.getContext) {
+                try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {}
+            }
+        }
+
+        function startHolidaySnow() {
+            const c = document.getElementById('holiday-snow');
+            if (!c || !c.getContext) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            stopHolidaySnow();
+            const ctx = c.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            c.width = Math.floor(window.innerWidth * dpr);
+            c.height = Math.floor(window.innerHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = Math.max(28, Math.min(90, Math.round(window.innerWidth / 16)));
+            holidayFlakes = [];
+            for (let i = 0; i < count; i++) {
+                holidayFlakes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: 1 + Math.random() * 2.4,
+                    speed: 0.35 + Math.random() * 1.1,
+                    drift: (Math.random() - 0.5) * 0.6,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.35 + Math.random() * 0.5
+                });
+            }
+            let last = performance.now();
+            function frame(now) {
+                if (!document.body.classList.contains('holiday')) { holidayRAF = null; return; }
+                const dt = Math.min(3, (now - last) / 16.67);
+                last = now;
+                const w = window.innerWidth, h = window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+                const isLight = document.body.classList.contains('light-mode');
+                for (let i = 0; i < holidayFlakes.length; i++) {
+                    const f = holidayFlakes[i];
+                    f.phase += 0.018 * dt;
+                    f.y += f.speed * dt;
+                    f.x += (f.drift + Math.sin(f.phase) * 0.35) * dt;
+                    if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+                    if (f.x < -6) f.x = w + 6; else if (f.x > w + 6) f.x = -6;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = isLight
+                        ? 'rgba(184, 134, 11,' + (f.alpha * 0.5) + ')'
+                        : 'rgba(255, 255, 255,' + f.alpha + ')';
+                    ctx.fill();
+                }
+                holidayRAF = requestAnimationFrame(frame);
+            }
+            holidayRAF = requestAnimationFrame(frame);
+        }
+
+        function applyHolidayTheme(on, persist) {
+            on = !!on;
+            document.body.classList.toggle('holiday', on);
+            const btn = document.getElementById('holiday-btn');
+            if (btn) {
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                updateHolidayButtonLabel(btn, on);
+            }
+            if (persist) {
+                try { localStorage.setItem(HOLIDAY_KEY, on ? 'on' : 'off'); } catch (e) {}
+            }
+            if (on) startHolidaySnow(); else stopHolidaySnow();
+        }
+
+        function toggleHolidayTheme() {
+            applyHolidayTheme(!document.body.classList.contains('holiday'), true);
+        }
+
+        window.addEventListener('resize', function () {
+            if (document.body.classList.contains('holiday')) startHolidaySnow();
+        });
+
+        // Açılışta kayıtlı tercih yoksa mevsim otomatik açılır
+        (function () {
+            const saved = holidaySavedPref();
+            const on = saved === null ? isHolidaySeason() : saved;
+            applyHolidayTheme(on, false);
         })();
 
         const courseDetails = {
@@ -1500,7 +1679,7 @@
     </button>
     <section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiPanelTitle">
         <div class="ai-head">
-            <div><strong id="aiPanelTitle">Eren</strong><span id="aiPanelSub">FireEye ekibinin asistanı · phonk & Minecraft</span></div>
+            <div><strong id="aiPanelTitle">Eren</strong><span id="aiPanelSub">FireEye ekibinin dijital asistanı</span></div>
             <button type="button" class="ai-close" onclick="aiToggle(false)" aria-label="Kapat">&times;</button>
         </div>
         <div class="ai-msgs" id="aiMsgs" role="log" aria-live="polite"></div>
@@ -1518,27 +1697,27 @@
             const API = 'https://api.technoweb.win/ai/chat';
             const DICT = {
                 tr: {
-                    title: 'Eren', sub: 'FireEye ekibinin asistanı · phonk & Minecraft', ph: 'Eren\'e bir şey yaz...',
+                    title: 'Eren', sub: 'FireEye ekibinin dijital asistanı', ph: 'Eren\'e bir şey yaz...',
                     foot: 'Eren yapay zekadır, hata yapabilir. Acil durumda 112\'yi arayın.',
-                    greet: 'Selam, ben Eren! FireEye ekibinin asistanıyım. Phonk dinleyip Minecraft projeleri geliştiriyorum. Ne istersen sor, sohbet de olur.',
+                    greet: 'Merhaba, ben Eren. FireEye ekibinin dijital asistanıyım. FireEye, kurulum, eşleştirme, panel ve güvenlik hakkındaki sorularınızı yanıtlayabilirim.',
                     think: 'Eren düşünüyor', err: 'Şu an yanıt veremiyorum: sunucuya ulaşamıyorum. İnternet bağlantını kontrol et; bazı ağlar (ör. okul/iş Wi-Fi) bu adresi engelliyor olabilir. Mobil veriyle tekrar dene.',
-                    s1: 'Eren, sen kimsin?', s2: 'En sevdiğin müzik türü?', s3: 'Minecraft projelerin neler?', s4: 'Takımda kimler var?',
+                    s1: 'Eren, sen kimsin?', s2: 'FireEye nedir?', s3: 'FireEye nasıl kurulur?', s4: 'Takımda kimler var?',
                     send: 'Gönder'
                 },
                 en: {
-                    title: 'Eren', sub: 'FireEye team assistant · phonk & Minecraft', ph: 'Say something to Eren...',
+                    title: 'Eren', sub: 'FireEye digital assistant', ph: 'Say something to Eren...',
                     foot: 'Eren is an AI and can make mistakes. In an emergency, call your local emergency number.',
-                    greet: 'Hey, I am Eren! I am the FireEye team assistant. I listen to phonk and build Minecraft projects. Ask me anything, or just chat.',
+                    greet: 'Hello, I am Eren. I am the FireEye team digital assistant. I can answer your questions about FireEye, installation, pairing, the panel and security.',
                     think: 'Eren is thinking', err: 'I cannot answer right now: I cannot reach the server. Check your connection; some networks (e.g. school/work Wi-Fi) may block the address. Try mobile data.',
-                    s1: 'Eren, who are you?', s2: 'Favourite music genre?', s3: 'What Minecraft projects do you build?', s4: 'Who is on the team?',
+                    s1: 'Eren, who are you?', s2: 'What is FireEye?', s3: 'How do I set up FireEye?', s4: 'Who is on the team?',
                     send: 'Send'
                 },
                 es: {
-                    title: 'Eren', sub: 'Asistente del equipo FireEye · phonk y Minecraft', ph: 'Escríbele algo a Eren...',
+                    title: 'Eren', sub: 'Asistente digital de FireEye', ph: 'Escríbele algo a Eren...',
                     foot: 'Eren es una IA y puede equivocarse. En una emergencia, llama al número de emergencias.',
-                    greet: '¡Hola, soy Eren! Soy el asistente del equipo FireEye. Escucho phonk y creo proyectos de Minecraft. Pregúntame lo que quieras o simplemente charla.',
+                    greet: 'Hola, soy Eren. Soy el asistente digital del equipo FireEye. Puedo responder tus preguntas sobre FireEye, la instalación, el emparejamiento, el panel y la seguridad.',
                     think: 'Eren está pensando', err: 'No puedo responder ahora: no logro conectar con el servidor. Revisa tu conexión; algunas redes (por ejemplo, Wi-Fi de escuela u oficina) pueden bloquear la dirección. Prueba con datos móviles.',
-                    s1: 'Eren, ¿quién eres?', s2: '¿Tu género musical favorito?', s3: '¿Qué proyectos de Minecraft creas?', s4: '¿Quiénes forman el equipo?',
+                    s1: 'Eren, ¿quién eres?', s2: '¿Qué es FireEye?', s3: '¿Cómo se instala FireEye?', s4: '¿Quiénes forman el equipo?',
                     send: 'Enviar'
                 }
             };

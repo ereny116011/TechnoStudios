@@ -1613,9 +1613,55 @@
             .ai-fab { right: 14px; bottom: 14px; }
             .ai-panel { right: 8px; left: 8px; width: auto; bottom: 80px; }
         }
+
+        /* Yılbaşı Teması */
+        body.holiday {
+            --accent: #e8b949;
+            --accent-glow: rgba(232, 185, 73, 0.14);
+            --star-color: #e8b949;
+            --grid: rgba(232, 185, 73, 0.045);
+        }
+        body.holiday.light {
+            --accent: #b8860b;
+            --accent-glow: rgba(184, 134, 11, 0.18);
+            --star-color: #b8860b;
+            --grid: rgba(184, 134, 11, 0.05);
+        }
+        body.holiday .back-home:hover { color: var(--accent); }
+        #holidayRibbon {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #e5484d, #e8b949, #2fbf71, #e8b949, #e5484d);
+            z-index: 999;
+            pointer-events: none;
+        }
+        body.holiday #holidayRibbon { display: block; }
+        #holidaySnow {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+        body.holiday #holidaySnow { display: block; }
+        #holidayBtn { font-size: 16px; line-height: 1; }
+        #holidayBtn[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
     </style>
 </head>
 <body>
+
+    <!-- Yılbaşı teması efektleri -->
+    <div id="holidayRibbon" aria-hidden="true"></div>
+    <canvas id="holidaySnow" aria-hidden="true"></canvas>
 
     <!-- Ekran Görüntüsü Büyütme Modalı -->
     <div id="imgLightbox" onclick="closeLightbox()">
@@ -1630,6 +1676,7 @@
             <button id="headerRegisterBtn" class="util-btn" onclick="openAccountModal('register')" style="border-color: var(--accent); color: var(--accent);" data-i18n="register">Kaydol</button>
             <button id="headerLogoutBtn" class="util-btn" onclick="handleUserLogout()" style="display:none; border-color: var(--accent); color: var(--accent);" data-i18n="logout">Çıkış Yap</button>
             <button class="util-btn" onclick="toggleFeLang()" id="langBtn" title="Dil / Language" aria-label="Dil / Language">TR</button>
+            <button class="util-btn holiday-toggle-btn" onclick="toggleHolidayTheme()" id="holidayBtn" title="Yılbaşı Teması" aria-label="Yılbaşı Teması" aria-pressed="false">🎄</button>
             <button class="util-btn theme-toggle-btn" onclick="cycleThemeMode()" id="themeBtn" title="Tema Modu" aria-label="Tema Modu"></button>
         </div>
     </header>
@@ -1638,7 +1685,7 @@
         <!-- Alev & Buhar Efektli Hero Kartı -->
         <div class="project-hero">
             <div class="hero-content">
-                <div class="status-pill" id="statusPillVersion" data-i18n="statusPill">v1.0 Kararlı Sürüm</div>
+                <div class="status-pill" id="statusPillVersion" data-i18n="statusPill">v1.1 Kararlı Sürüm</div>
                 <h1 class="visually-hidden">FireEye</h1>
                 <div class="hero-logo">
                     <svg class="hero-logo-svg" viewBox="0 0 240 292" role="img" aria-label="FireEye">
@@ -1685,9 +1732,9 @@
             <div class="download-box">
                 <div class="download-info">
                     <h3 data-i18n="downloadTitle">FireEye Android Uygulaması</h3>
-                    <p data-i18n="downloadSub">Android 8.0 ve üzeri cihazlarda çalışır.</p>
+                    <p data-i18n="downloadSub">Android 7.0 ve üzeri cihazlarda çalışır.</p>
                 </div>
-                <button class="main-cta" onclick="startDownloadSimulation()" id="downloadBtnLabel" data-i18n="downloadBtn">APK İndir (v1.0)</button>
+                <button class="main-cta" onclick="startDownloadSimulation()" id="downloadBtnLabel" data-i18n="downloadBtn">APK İndir (v1.1)</button>
             </div>
 
             <div class="ios-warning-banner">
@@ -1748,12 +1795,12 @@
                 <div class="feature-card">
                     <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
                     <h4 data-i18n="feat2Title">Acil Durum SMS</h4>
-                    <p data-i18n="feat2Desc">Tehlike anında kayıtlı kişilere otomatik konum gönderir.</p>
+                    <p data-i18n="feat2Desc">Tehlike anında kayıtlı kişilere otomatik acil durum SMS'i gönderir.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
                     <h4 data-i18n="feat3Title">Bulut Altyapısı</h4>
-                    <p data-i18n="feat3Desc">Geçmiş raporlarınızı güvenli bulut depolamada saklar.</p>
+                    <p data-i18n="feat3Desc">Cihaz verilerini ve alarm durumunu güvenli bulut altyapısıyla her yerden takip etmenizi sağlar.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
@@ -1822,11 +1869,11 @@
             <div class="faq-list">
                 <details class="faq-item" open>
                     <summary data-i18n="faq1q">FireEye hangi cihazlarda çalışır?</summary>
-                    <p data-i18n="faq1a">Android 8.0 ve üzeri tüm cihazlarda sorunsuz çalışır. iOS (iPhone/iPad) desteği şu an bulunmuyor.</p>
+                    <p data-i18n="faq1a">Android 7.0 ve üzeri tüm cihazlarda sorunsuz çalışır. iOS (iPhone/iPad) desteği şu an bulunmuyor.</p>
                 </details>
                 <details class="faq-item">
                     <summary data-i18n="faq2q">Uygulama hangi izinlere ihtiyaç duyuyor?</summary>
-                    <p data-i18n="faq2a">Sıcaklık/duman sensör verilerine erişim, konum ve acil durum SMS gönderimi için kısa mesaj izni gerekir. Hiçbir veri izniniz olmadan üçüncü taraflarla paylaşılmaz.</p>
+                    <p data-i18n="faq2a">Uygulama; acil durum SMS'i için kişiler ve SMS, cihaza bağlanmak için yakındaki cihazlar (Wi-Fi) ve sizi uyarmak için bildirim izinleri ister. Konum izni gerekmez; hiçbir veri izniniz olmadan üçüncü taraflarla paylaşılmaz.</p>
                 </details>
                 <details class="faq-item">
                     <summary data-i18n="faq3q">İnternet bağlantım olmadan çalışır mı?</summary>
@@ -2204,7 +2251,7 @@
         <header class="ai-head">
             <div class="ai-head-txt">
                 <strong id="aiPanelTitle">Eren</strong>
-                <span id="aiPanelSub">FireEye ekibinin asistanı · phonk & Minecraft</span>
+                <span id="aiPanelSub">FireEye ekibinin dijital asistanı</span>
             </div>
             <button type="button" class="ai-close" onclick="aiToggle(false)" aria-label="Kapat" data-i18n-aria="closeAria">&times;</button>
         </header>
@@ -2508,6 +2555,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             const savedMode = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
             applyThemeMode(savedMode);
+            initHolidayTheme();
             // Yönetici modunu, sekme oturumundaki admin bilgileri varsa geri yükle.
             if (sessionStorage.getItem('fireeye_admin_auth')) {
                 enableAdminMode();
@@ -4245,6 +4293,123 @@
             applyThemeMode(current === 'dark' ? 'light' : 'dark');
         }
 
+
+        // --- Yılbaşı teması: Aralık'ta (ve Ocak başında) otomatik açılır, 🎄 ile açılıp kapanır ---
+        const HOLIDAY_KEY = 'ts-holiday';
+        let holidayRAF = null;
+        let holidayFlakes = [];
+
+        function isHolidaySeason(date) {
+            const d = date || new Date();
+            const m = d.getMonth();
+            return m === 11 || (m === 0 && d.getDate() <= 6);
+        }
+
+        function holidaySavedPref() {
+            try {
+                const v = localStorage.getItem(HOLIDAY_KEY);
+                return v === 'on' ? true : v === 'off' ? false : null;
+            } catch (e) { return null; }
+        }
+
+        function holidayDict() {
+            const lang = (typeof currentFeLang === 'function') ? currentFeLang() : 'tr';
+            return FE_I18N[lang] || FE_I18N.tr;
+        }
+
+        function updateHolidayButtonLabel(btn, on) {
+            if (!btn) return;
+            const d = holidayDict();
+            const label = on ? (d.holidayOff || 'Yılbaşı temasını kapat') : (d.holidayOn || 'Yılbaşı Teması');
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
+        }
+
+        function stopHolidaySnow() {
+            if (holidayRAF) { cancelAnimationFrame(holidayRAF); holidayRAF = null; }
+            const c = document.getElementById('holidaySnow');
+            if (c && c.getContext) {
+                try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {}
+            }
+        }
+
+        function startHolidaySnow() {
+            const c = document.getElementById('holidaySnow');
+            if (!c || !c.getContext) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            stopHolidaySnow();
+            const ctx = c.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            c.width = Math.floor(window.innerWidth * dpr);
+            c.height = Math.floor(window.innerHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = Math.max(28, Math.min(90, Math.round(window.innerWidth / 16)));
+            holidayFlakes = [];
+            for (let i = 0; i < count; i++) {
+                holidayFlakes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: 1 + Math.random() * 2.4,
+                    speed: 0.35 + Math.random() * 1.1,
+                    drift: (Math.random() - 0.5) * 0.6,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.35 + Math.random() * 0.5
+                });
+            }
+            let last = performance.now();
+            function frame(now) {
+                if (!document.body.classList.contains('holiday')) { holidayRAF = null; return; }
+                const dt = Math.min(3, (now - last) / 16.67);
+                last = now;
+                const w = window.innerWidth, h = window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+                const isLight = document.body.classList.contains('light');
+                for (let i = 0; i < holidayFlakes.length; i++) {
+                    const f = holidayFlakes[i];
+                    f.phase += 0.018 * dt;
+                    f.y += f.speed * dt;
+                    f.x += (f.drift + Math.sin(f.phase) * 0.35) * dt;
+                    if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+                    if (f.x < -6) f.x = w + 6; else if (f.x > w + 6) f.x = -6;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = isLight
+                        ? 'rgba(184, 134, 11,' + (f.alpha * 0.5) + ')'
+                        : 'rgba(255, 255, 255,' + f.alpha + ')';
+                    ctx.fill();
+                }
+                holidayRAF = requestAnimationFrame(frame);
+            }
+            holidayRAF = requestAnimationFrame(frame);
+        }
+
+        function applyHolidayTheme(on, persist) {
+            on = !!on;
+            document.body.classList.toggle('holiday', on);
+            const btn = document.getElementById('holidayBtn');
+            if (btn) {
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                updateHolidayButtonLabel(btn, on);
+            }
+            if (persist) {
+                try { localStorage.setItem(HOLIDAY_KEY, on ? 'on' : 'off'); } catch (e) {}
+            }
+            if (on) startHolidaySnow(); else stopHolidaySnow();
+        }
+
+        function toggleHolidayTheme() {
+            applyHolidayTheme(!document.body.classList.contains('holiday'), true);
+        }
+
+        function initHolidayTheme() {
+            const saved = holidaySavedPref();
+            applyHolidayTheme(saved === null ? isHolidaySeason() : saved, false);
+        }
+
+        window.addEventListener('resize', function () {
+            if (document.body.classList.contains('holiday')) startHolidaySnow();
+        });
+
         function enableAdminMode() {
             document.body.classList.add('admin-mode');
             document.getElementById('adminStatusIndicator').style.display = 'inline-flex';
@@ -4849,8 +5014,8 @@
                 chartHint: 'Son 24 saat', muteAlarm: 'Alarmı Sustur', telemetryTitle: 'Telemetri',
 
                 downloadTitle: 'FireEye Android Uygulaması',
-                downloadSub: 'Android 8.0 ve üzeri cihazlarda çalışır.',
-                downloadBtn: 'APK İndir (v1.0)',
+                downloadSub: 'Android 7.0 ve üzeri cihazlarda çalışır.',
+                downloadBtn: 'APK İndir (v1.1)',
                 iosNote: '<strong>Not:</strong> Bu uygulama Android tabanlı sistemler için geliştirilmiştir. iOS (iPhone / iPad) cihazlarda çalışmaz.',
                 downloadStatus: 'APK paketi derleniyor...',
                 downloadDone: 'Uygulama başarıyla indirildi. Teşekkürler.',
@@ -4866,9 +5031,9 @@
                 feat1Title: 'Anlık Sensör Takibi',
                 feat1Desc: 'Sıcaklık ve duman verilerini milisaniyelik hassasiyetle işler.',
                 feat2Title: 'Acil Durum SMS',
-                feat2Desc: 'Tehlike anında kayıtlı kişilere otomatik konum gönderir.',
+                feat2Desc: 'Tehlike anında kayıtlı kişilere otomatik acil durum SMS\'i gönderir.',
                 feat3Title: 'Bulut Altyapısı',
-                feat3Desc: 'Geçmiş raporlarınızı güvenli bulut depolamada saklar.',
+                feat3Desc: 'Cihaz verilerini ve alarm durumunu güvenli bulut altyapısıyla her yerden takip etmenizi sağlar.',
                 feat4Title: 'Hızlı Yapılandırma',
                 feat4Desc: 'Karmaşık ayarlar olmadan saniyeler içinde aktifleşir.',
 
@@ -4893,9 +5058,9 @@
                 translatingReviews: 'Çevriliyor...',
 
                 faq1q: 'FireEye hangi cihazlarda çalışır?',
-                faq1a: 'Android 8.0 ve üzeri tüm cihazlarda sorunsuz çalışır. iOS (iPhone/iPad) desteği şu an bulunmuyor.',
+                faq1a: 'Android 7.0 ve üzeri tüm cihazlarda sorunsuz çalışır. iOS (iPhone/iPad) desteği şu an bulunmuyor.',
                 faq2q: 'Uygulama hangi izinlere ihtiyaç duyuyor?',
-                faq2a: 'Sıcaklık/duman sensör verilerine erişim, konum ve acil durum SMS gönderimi için kısa mesaj izni gerekir. Hiçbir veri izniniz olmadan üçüncü taraflarla paylaşılmaz.',
+                faq2a: 'Uygulama; acil durum SMS\'i için kişiler ve SMS, cihaza bağlanmak için yakındaki cihazlar (Wi-Fi) ve sizi uyarmak için bildirim izinleri ister. Konum izni gerekmez; hiçbir veri izniniz olmadan üçüncü taraflarla paylaşılmaz.',
                 faq3q: 'İnternet bağlantım olmadan çalışır mı?',
                 faq3a: 'Sensör takibi ve yerel uyarılar internetsiz de çalışır. Bulut yedekleme ve acil durum SMS bildirimleri için internet veya mobil şebeke bağlantısı gereklidir.',
                 faq4q: 'Kurulum dosyası güvenli mi?',
@@ -4914,7 +5079,7 @@
                 downloadInProgress: 'APK paketi indiriliyor...',
                 downloadComplete: 'İndirme Tamamlandı!',
                 backHome: '← Geri Dön',
-                statusPill: 'v1.0 Kararlı Sürüm',
+                statusPill: 'v1.1 Kararlı Sürüm',
                 heroSubtitle: 'Yangın algılama ve erken uyarı sistemi.',
                 stableSuffix: 'Kararlı Sürüm',
                 downloadBtnPrefix: 'APK İndir',
@@ -4982,6 +5147,7 @@
                 logoAlt: 'FireEye logosu',
                 closeAria: 'Kapat',
                 themeTitle: 'Tema Modu',
+                holidayOn: 'Yılbaşı Teması', holidayOff: 'Yılbaşı temasını kapat',
                 star1: '1 Yıldız',
                 star2: '2 Yıldız',
                 star3: '3 Yıldız',
@@ -5146,16 +5312,16 @@
 
                 // --- Yapay zeka asistanı (Eren) ---
                 aiTitle: 'Eren',
-                aiSub: 'FireEye ekibinin asistanı · phonk & Minecraft',
+                aiSub: 'FireEye ekibinin dijital asistanı',
                 aiPlaceholder: 'Eren\'e bir şey yaz...',
                 aiSendAria: 'Gönder',
                 aiFoot: 'Eren yapay zekadır, hata yapabilir. Acil durumda 112\'yi arayın.',
-                aiGreeting: 'Selam, ben Eren! FireEye ekibinin asistanıyım. Phonk dinleyip Minecraft projeleri geliştiriyorum. Proje, kurulum, eşleştirme, panel, güvenlik... ne istersen sor, sohbet de olur.',
+                aiGreeting: 'Merhaba, ben Eren. FireEye ekibinin dijital asistanıyım. Proje, kurulum, eşleştirme, panel ve güvenlik hakkındaki sorularınızı yanıtlayabilirim.',
                 aiThinking: 'Eren düşünüyor',
                 aiError: 'Şu an yanıt veremiyorum. Bağlantını kontrol edip tekrar dene; acil durumda 112\'yi ara.',
                 aiSug1: 'Eren, sen kimsin?',
-                aiSug2: 'En sevdiğin müzik türü?',
-                aiSug3: 'Minecraft projelerin neler?',
+                aiSug2: 'FireEye nedir?',
+                aiSug3: 'FireEye nasıl kurulur?',
                 aiSug4: 'Takımda kimler var?',
                 showPassword: 'Şifreyi göster',
                 hidePassword: 'Şifreyi gizle'
@@ -5173,8 +5339,8 @@
                 chartHint: 'Last 24 hours', muteAlarm: 'Mute Alarm', telemetryTitle: 'Telemetry',
 
                 downloadTitle: 'FireEye for Android',
-                downloadSub: 'Runs on Android 8.0 and later.',
-                downloadBtn: 'Download APK (v1.0)',
+                downloadSub: 'Runs on Android 7.0 and later.',
+                downloadBtn: 'Download APK (v1.1)',
                 iosNote: '<strong>Note:</strong> This app is built for Android. It does not run on iOS (iPhone / iPad).',
                 downloadStatus: 'Compiling the APK package...',
                 downloadDone: 'Download complete. Thanks.',
@@ -5190,9 +5356,9 @@
                 feat1Title: 'Live Sensor Tracking',
                 feat1Desc: 'Processes temperature and smoke data in milliseconds.',
                 feat2Title: 'Emergency SMS',
-                feat2Desc: 'Automatically sends your location to saved contacts in an emergency.',
+                feat2Desc: 'Automatically sends an emergency SMS to saved contacts in case of danger.',
                 feat3Title: 'Cloud Storage',
-                feat3Desc: 'Keeps your past reports in secure cloud storage.',
+                feat3Desc: 'Lets you follow device data and alarm status from anywhere via secure cloud infrastructure.',
                 feat4Title: 'Quick Setup',
                 feat4Desc: 'Up and running in seconds, no complicated settings.',
 
@@ -5217,9 +5383,9 @@
                 translatingReviews: 'Translating...',
 
                 faq1q: 'Which devices does FireEye run on?',
-                faq1a: 'It runs on any device with Android 8.0 or later. There is no iOS (iPhone/iPad) support yet.',
+                faq1a: 'It runs on any device with Android 7.0 or later. There is no iOS (iPhone/iPad) support yet.',
                 faq2q: 'Which permissions does the app need?',
-                faq2a: 'Access to temperature/smoke sensor data, location, and SMS permission for emergency messages. No data is shared with third parties without your permission.',
+                faq2a: 'The app asks for contacts and SMS (to send emergency SMS), nearby devices / Wi-Fi (to connect to the device) and notifications (to alert you). Location permission is not required; no data is shared with third parties without your permission.',
                 faq3q: 'Does it work without an internet connection?',
                 faq3a: 'Sensor tracking and local alerts work offline. Cloud backup and emergency SMS notifications need an internet or mobile network connection.',
                 faq4q: 'Is the installer safe?',
@@ -5238,7 +5404,7 @@
                 downloadInProgress: 'Downloading the APK...',
                 downloadComplete: 'Download complete!',
                 backHome: '← Back',
-                statusPill: 'v1.0 Stable',
+                statusPill: 'v1.1 Stable',
                 heroSubtitle: 'Fire detection and early warning system.',
                 stableSuffix: 'Stable',
                 downloadBtnPrefix: 'Download APK',
@@ -5306,6 +5472,7 @@
                 logoAlt: 'FireEye logo',
                 closeAria: 'Close',
                 themeTitle: 'Theme',
+                holidayOn: 'Holiday Theme', holidayOff: 'Turn off holiday theme',
                 star1: '1 star',
                 star2: '2 stars',
                 star3: '3 stars',
@@ -5470,16 +5637,16 @@
 
                 // --- AI assistant (Eren) ---
                 aiTitle: 'Eren',
-                aiSub: 'FireEye team assistant · phonk & Minecraft',
+                aiSub: 'FireEye digital assistant',
                 aiPlaceholder: 'Say something to Eren...',
                 aiSendAria: 'Send',
                 aiFoot: 'Eren is an AI and can make mistakes. In an emergency, call your local emergency number.',
-                aiGreeting: 'Hey, I am Eren! I am the FireEye team assistant. I listen to phonk and build Minecraft projects. Ask me about the project, setup, pairing, the panel, security... or just chat.',
+                aiGreeting: 'Hello, I am Eren. I am the FireEye team digital assistant. I can answer your questions about the project, installation, pairing, the panel and security.',
                 aiThinking: 'Eren is thinking',
                 aiError: 'I cannot answer right now. Check your connection and try again; in an emergency call your local emergency number.',
                 aiSug1: 'Eren, who are you?',
-                aiSug2: 'Favourite music genre?',
-                aiSug3: 'What Minecraft projects do you build?',
+                aiSug2: 'What is FireEye?',
+                aiSug3: 'How do I set up FireEye?',
                 aiSug4: 'Who is on the team?',
                 showPassword: 'Show password',
                 hidePassword: 'Hide password'
@@ -5603,6 +5770,8 @@
             if (btn) btn.textContent = (lang === 'en') ? 'EN' : 'TR';
             const themeBtn = document.getElementById('themeBtn');
             if (themeBtn) { themeBtn.title = dict.themeTitle; themeBtn.setAttribute('aria-label', dict.themeTitle); }
+            const holidayBtn = document.getElementById('holidayBtn');
+            if (holidayBtn) updateHolidayButtonLabel(holidayBtn, document.body.classList.contains('holiday'));
             if (typeof refreshOAuthButtons === 'function' && langChanged) refreshOAuthButtons();
             try { localStorage.setItem('ts-lang', lang); } catch (e) {}
             if (lang !== 'en') reviewsTranslated = false;
