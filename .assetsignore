@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+.wrangler
+.assetsignore
+cloudflare-worker
+api-proxy
+fireeye-v1.apk
+AGENTS.md
+GOREVLER.md
+app.yaml
+Wasmer
+API
+wrangler.site.toml
+node_modules
+wrangler.test.toml

@@ -5,7 +5,6 @@
 # olarak yükleyip worker'ın çalışmasını engelliyor (secret'ları da sıfırlar).
 # Gerçek worker config'i: cloudflare-worker/wrangler.toml
 /wrangler.jsonc
-/.assetsignore
 
 # Node bağımlılıkları
 node_modules/

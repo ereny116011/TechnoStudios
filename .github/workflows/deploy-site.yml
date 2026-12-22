@@ -1,0 +1,44 @@
+name: Deploy Site (Cloudflare Workers Assets)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "fireeye/**"
+      - "fireeye.apk"
+      - "*.html"
+      - "*.css"
+      - "*.js"
+      - "*.png"
+      - "*.jpg"
+      - "*.xml"
+      - "robots.txt"
+      - "LICENSE"
+      - ".assetsignore"
+      - "wrangler.site.toml"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: wrangler deploy (site)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Deploy static site with Wrangler
+        run: npx wrangler deploy -c wrangler.site.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

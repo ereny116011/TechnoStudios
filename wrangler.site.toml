@@ -1,0 +1,12 @@
+name = "technoweb-site"
+account_id = "87991679f0ec4cf8649b0dc17ef33a73"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+routes = [
+  { pattern = "www.technoweb.win", custom_domain = true }
+]
+
+# Statik site: depo kökündeki dosyalar (.assetsignore ile filtrelenir)
+[assets]
+directory = "."
