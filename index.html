@@ -1016,7 +1016,7 @@
                         </div>
                         <div class="product-meta">
                             <h3 style="color: var(--accent-red);">FireEye</h3>
-                            <span class="product-version" id="lbl-version">Sürüm v 1.1 • Stabil</span>
+                            <span class="product-version" id="lbl-version">Sürüm v 2.0 • Stabil</span>
                         </div>
                     </div>
                     <a href="fireeye/" class="action-link-btn">
@@ -1147,12 +1147,12 @@
                             </div>
                             <span class="cm-action-tag btn-inspect" style="background:transparent; border-color:var(--border-subtle); color:var(--text-muted)">İncele</span>
                         </div>
-                        <div class="course-matrix-item" onclick="openSysModal('Havacılık ve Uzay', 'Aerodinamik prensipler ve roket sistemleri eğitimi.')">
+                        <div class="course-matrix-item" onclick="openSysModal('Havacılık ve Uzay', 'Havacılık ve Uzay Şenliği birinciliği. Aerodinamik prensipler, roket sistemleri ve model uçuş uygulamaları.')">
                             <div class="course-meta-info">
                                 <span class="cm-title" id="c-havacilik">Havacılık & Uzay</span>
-                                <span class="cm-rank c-norank" style="color:var(--text-muted)">Şenlik yok</span>
+                                <span class="cm-rank" id="c-rank-6">Şenlik 1.liği</span>
                             </div>
-                            <span class="cm-action-tag btn-inspect" style="background:transparent; border-color:var(--border-subtle); color:var(--text-muted)">İncele</span>
+                            <span class="cm-action-tag btn-inspect">İncele</span>
                         </div>
                         <div class="course-matrix-item" onclick="openSysModal('Yapay Zeka', 'Temel makine öğrenmesi modelleri eğitimi.')">
                             <div class="course-meta-info">
@@ -1211,7 +1211,7 @@
                 if (Array.isArray(data) && data.length > 0 && data[0].version) {
                     liveVersion = data[0].version;
                     const el = document.getElementById('lbl-version');
-                    if (el) el.textContent = el.textContent.replace(/v\s?[\d.]+/i, liveVersion);
+                    if (el) el.textContent = el.textContent.replace(/v\s?[\d.]+/i, 'v ' + String(liveVersion).replace(/^v/i, ''));
                 }
             } catch (err) { /* API'ye ulaşılamazsa statik değer kalır */ }
         }
@@ -1222,7 +1222,7 @@
                 theme: "Tema Modu", source: "Kaynak Kod",
                 holidayOn: "Yılbaşı Teması", holidayOff: "Yılbaşı temasını kapat",
                 tabProj: "Sistem Projeleri", tabVis: "Kurumsal Vizyon", tabAbt: "Hakkımızda & Ekip",
-                version: "Sürüm v 1.1 • Stabil", goApp: "Uygulamaya Git",
+                version: "Sürüm v 2.0 • Stabil", goApp: "Uygulamaya Git",
                 cat: "Kategori", plat: "Platform", dev: "Geliştirici", status: "Durum",
                 valCat: "IoT / Güvenlik", valPlat: "Web & Mobil", valStatus: "Aktif",
                 visT1: "Mühendislik Yaklaşımı",
@@ -1243,13 +1243,13 @@
                 close: "Kapat", ftrText: "© 2026 TechnoStudios. Tüm hakları saklıdır.", ftrSrc: "Kaynak Kod",
                 ftrPrivacy: "Gizlilik", ftrTerms: "Kullanım Şartları", ftrContact: "İletişim",
                 modalTitleDefault: "Modül Adı", modalSubDefault: "Durum Bilgisi", modalDescDefault: "Açıklama",
-                modalWinSub: "Dönem Sonu Şenliği: 1.lik Derecesi", modalDoneSub: "Durum: Tamamlanan Eğitim Kuru"
+                modalWinSub: "Dönem Sonu Şenliği: 1.lik Derecesi", modalHavSub: "Havacılık ve Uzay Şenliği: 1.lik Derecesi", modalDoneSub: "Durum: Tamamlanan Eğitim Kuru"
             },
             en: {
                 theme: "Theme Mode", source: "Source Code",
                 holidayOn: "Holiday Theme", holidayOff: "Turn off holiday theme",
                 tabProj: "System Projects", tabVis: "Corporate Vision", tabAbt: "About Us & Team",
-                version: "Version v 1.1 • Stable", goApp: "Go to App",
+                version: "Version v 2.0 • Stable", goApp: "Go to App",
                 cat: "Category", plat: "Platform", dev: "Developer", status: "Status",
                 valCat: "IoT / Security", valPlat: "Web & Mobile", valStatus: "Active",
                 visT1: "Engineering Approach",
@@ -1270,13 +1270,13 @@
                 close: "Close", ftrText: "© 2026 TechnoStudios. All rights reserved.", ftrSrc: "Source Code",
                 ftrPrivacy: "Privacy", ftrTerms: "Terms of Use", ftrContact: "Contact",
                 modalTitleDefault: "Module Name", modalSubDefault: "Status Info", modalDescDefault: "Description",
-                modalWinSub: "End-of-Term Festival: 1st Place", modalDoneSub: "Status: Completed Course"
+                modalWinSub: "End-of-Term Festival: 1st Place", modalHavSub: "Aviation & Space Festival: 1st Place", modalDoneSub: "Status: Completed Course"
             },
             es: {
                 theme: "Modo Tema", source: "Código Fuente",
                 holidayOn: "Tema Navideño", holidayOff: "Desactivar tema navideño",
                 tabProj: "Proyectos de Sistema", tabVis: "Visión Empresarial", tabAbt: "Nosotros y Equipo",
-                version: "Versión v 1.1 • Estable", goApp: "Ir a la Aplicación",
+                version: "Versión v 2.0 • Estable", goApp: "Ir a la Aplicación",
                 cat: "Categoría", plat: "Plataforma", dev: "Desarrollador", status: "Estado",
                 valCat: "IoT / Seguridad", valPlat: "Web y Móvil", valStatus: "Activo",
                 visT1: "Enfoque de Ingeniería",
@@ -1297,7 +1297,7 @@
                 close: "Cerrar", ftrText: "© 2026 TechnoStudios. Todos los derechos reservados.", ftrSrc: "Código Fuente",
                 ftrPrivacy: "Privacidad", ftrTerms: "Términos de Uso", ftrContact: "Contacto",
                 modalTitleDefault: "Nombre del Módulo", modalSubDefault: "Información de Estado", modalDescDefault: "Descripción",
-                modalWinSub: "Festival de Fin de Período: 1er Lugar", modalDoneSub: "Estado: Curso Completado"
+                modalWinSub: "Festival de Fin de Período: 1er Lugar", modalHavSub: "Festival de Aviación y Espacio: 1er Lugar", modalDoneSub: "Estado: Curso Completado"
             }
         };
 
@@ -1311,7 +1311,7 @@
             document.getElementById('lbl-version').textContent = data.version;
             if (liveVersion) {
                 document.getElementById('lbl-version').textContent =
-                    document.getElementById('lbl-version').textContent.replace(/v\s?[\d.]+/i, liveVersion);
+                    document.getElementById('lbl-version').textContent.replace(/v\s?[\d.]+/i, 'v ' + String(liveVersion).replace(/^v/i, ''));
             }
             document.getElementById('btn-go-app').textContent = data.goApp;
             document.getElementById('key-cat').textContent = data.cat;
@@ -1349,7 +1349,7 @@
             document.getElementById('c-yz').textContent = data.cYz;
             document.getElementById('c-yazilim').textContent = data.cYaz;
 
-            for (let i = 1; i <= 5; i++) {
+            for (let i = 1; i <= 6; i++) {
                 document.getElementById('c-rank-' + i).textContent = data.rankWin;
             }
             document.querySelectorAll('.c-norank').forEach(el => el.textContent = data.rankNone);
@@ -1646,10 +1646,10 @@
                 en: 'Renewable energy systems integration.',
                 es: 'Integración de sistemas de energía renovable.'
             } },
-            'Havacılık ve Uzay': { titleKey: 'cHav', win: false, desc: {
-                tr: 'Aerodinamik prensipler ve roket sistemleri eğitimi.',
-                en: 'Aerodynamic principles and rocket systems.',
-                es: 'Principios aerodinámicos y sistemas de cohetes.'
+            'Havacılık ve Uzay': { titleKey: 'cHav', win: true, subKey: 'modalHavSub', desc: {
+                tr: 'Havacılık ve Uzay Şenliği birinciliği. Aerodinamik prensipler, roket sistemleri ve model uçuş uygulamaları.',
+                en: 'First place at the Aviation & Space Festival. Aerodynamic principles, rocket systems, and model flight practice.',
+                es: 'Primer lugar en el Festival de Aviación y Espacio. Principios aerodinámicos, sistemas de cohetes y prácticas de vuelo.'
             } },
             'Yapay Zeka': { titleKey: 'cYz', win: false, desc: {
                 tr: 'Temel makine öğrenmesi modelleri eğitimi.',
@@ -1676,7 +1676,9 @@
 
             document.getElementById('modalTitle').textContent = shownTitle;
             document.getElementById('modalDesc').textContent = shownDesc;
-            document.getElementById('modalSubtext').textContent = (course && course.win) ? data.modalWinSub : data.modalDoneSub;
+            document.getElementById('modalSubtext').textContent = (course && course.win)
+                ? data[course.subKey || 'modalWinSub']
+                : data.modalDoneSub;
 
             document.getElementById('sysModal').classList.add('active');
         }

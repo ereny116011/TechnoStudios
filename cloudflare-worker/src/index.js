@@ -1797,6 +1797,21 @@ export default {
                 }, 502);
             }
 
+            // --- /release/history --- (herkese açık: tüm sürümler; site eski sürümleri buradan listeler) ---
+            if (url.pathname === '/release/history' && request.method === 'GET') {
+                const { results } = await env.DB
+                    .prepare('SELECT version, file_name, download_url, file_size, is_active, created_at FROM releases ORDER BY created_at DESC, id DESC')
+                    .all();
+                return json(results.map(r => ({
+                    version: r.version,
+                    fileName: r.file_name,
+                    downloadUrl: r.download_url,
+                    fileSize: r.file_size,
+                    isActive: !!r.is_active,
+                    createdAt: r.created_at,
+                })));
+            }
+
             // --- /release/latest --- (herkese açık: güncel sürümün bilgisi) ---
             if (url.pathname === '/release/latest' && request.method === 'GET') {
                 const row = await env.DB

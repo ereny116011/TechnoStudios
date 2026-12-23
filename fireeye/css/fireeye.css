@@ -310,3 +310,79 @@ body.holiday #feHolidaySnow { display: block; }
     background: rgba(232, 185, 73, 0.12);
 }
 
+/* Eski Sürümler (arşiv) */
+.old-releases {
+    margin-top: 22px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 24px;
+    text-align: left;
+}
+.old-releases[hidden] { display: none; }
+.old-releases-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #ffffff;
+}
+.old-releases-sub {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 16px;
+}
+.old-releases-list { display: flex; flex-direction: column; gap: 10px; }
+.old-release-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+}
+.old-release-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.old-release-version { font-weight: 700; font-size: 0.95rem; color: #ffffff; }
+.old-release-info { font-size: 0.78rem; color: rgba(255, 255, 255, 0.6); }
+.old-release-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(232, 185, 73, 0.4);
+    color: #f3d27a;
+    background: rgba(232, 185, 73, 0.12);
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.old-release-btn:hover {
+    background: #e8b949;
+    border-color: #e8b949;
+    color: #1a1a1a;
+    transform: translateY(-1px);
+}
+body.holiday .old-releases { border-color: rgba(232, 185, 73, 0.28); }
+body.holiday .old-release-btn {
+    border-color: rgba(232, 185, 73, 0.45);
+    color: #e8b949;
+    background: rgba(232, 185, 73, 0.12);
+}
+body.holiday .old-release-btn:hover { color: #1a1a1a; background: #e8b949; }
+.old-releases-empty { font-size: 0.84rem; color: rgba(255, 255, 255, 0.6); }
+
+@media (max-width: 600px) {
+    body { padding: 20px 14px; }
+    .container { padding: 26px 20px; border-radius: 18px; }
+    .old-releases { padding: 18px; }
+    .old-release-btn { width: 100%; }
+    .btn-download { width: 100%; padding: 16px 20px; }
+    .file-info { line-height: 1.5; }
+    .nav-tabs { flex-wrap: wrap; }
+}
+

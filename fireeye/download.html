@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FireEye - İndir</title>
+    <meta name="description" content="FireEye Android uygulamasını indir. Güncel sürüm ve eski sürüm arşivi.">
     <link rel="stylesheet" href="css/fireeye.css">
 </head>
 <body>
@@ -18,7 +19,7 @@
         <div class="header">
             <div class="app-icon">FE</div>
             <h1>FireEye</h1>
-            <p class="subtitle">Akıllı Yangın Algılama & Erken Müdahale Sistemi</p>
+            <p class="subtitle">Akıllı Yangın Algılama &amp; Erken Müdahale Sistemi</p>
         </div>
 
         <!-- Menü -->
@@ -30,16 +31,24 @@
 
         <!-- İçerik -->
         <div class="download-box">
-            <a href="https://api.technoweb.win/release/latest/download" class="btn-download">
-                FireEye APK İndir
+            <a href="https://api.technoweb.win/release/latest/download" class="btn-download" id="latestDownloadBtn">
+                FireEye APK İndir (v2.0)
             </a>
-            <p class="file-info" id="fileInfoText">Sürüm: En Güncel Sürüm | Android 7.0+ Uyumluluğu</p>
+            <p class="file-info" id="fileInfoText">Sürüm: v2.0 | Android 7.0+ Uyumluluğu</p>
+        </div>
+
+        <!-- Eski Sürümler -->
+        <div class="old-releases" id="oldReleasesSection" hidden>
+            <h3 class="old-releases-title">Eski Sürümler</h3>
+            <p class="old-releases-sub">Önceki kararlı sürümleri arşivden indirebilirsin.</p>
+            <div class="old-releases-list" id="oldReleasesList"></div>
         </div>
     </div>
 
     <script>
         // Sürüm numarasını API'den almayı dene; erişilemezse varsayılan metin kalır.
         const infoEl = document.getElementById('fileInfoText');
+        const latestBtn = document.getElementById('latestDownloadBtn');
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 4000);
         fetch('https://api.technoweb.win/release/latest', { signal: ctrl.signal })
@@ -47,10 +56,59 @@
             .then(data => {
                 if (data && data.version) {
                     infoEl.textContent = 'Sürüm: ' + data.version + ' | Android 7.0+ Uyumluluğu';
+                    if (latestBtn) latestBtn.textContent = 'FireEye APK İndir (' + data.version + ')';
                 }
             })
             .catch(() => {})
             .finally(() => clearTimeout(t));
+
+        // Eski sürüm arşivi
+        (function () {
+            const section = document.getElementById('oldReleasesSection');
+            const list = document.getElementById('oldReleasesList');
+            if (!section || !list) return;
+            function fmtSize(bytes) {
+                const n = Number(bytes) || 0;
+                if (!n) return '';
+                return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+            }
+            fetch('https://api.technoweb.win/release/history')
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    const oldOnes = (Array.isArray(data) ? data : []).filter(r => r && !r.isActive && r.version && r.downloadUrl);
+                    if (!oldOnes.length) return;
+                    list.innerHTML = '';
+                    oldOnes.forEach(r => {
+                        const item = document.createElement('div');
+                        item.className = 'old-release-item';
+                        const meta = document.createElement('div');
+                        meta.className = 'old-release-meta';
+                        const ver = document.createElement('span');
+                        ver.className = 'old-release-version';
+                        ver.textContent = r.version;
+                        const info = document.createElement('span');
+                        info.className = 'old-release-info';
+                        const parts = [];
+                        if (r.createdAt) parts.push(String(r.createdAt).slice(0, 10));
+                        const size = fmtSize(r.fileSize);
+                        if (size) parts.push(size);
+                        parts.push('Android 7.0+');
+                        info.textContent = parts.join(' • ');
+                        meta.appendChild(ver);
+                        meta.appendChild(info);
+                        const a = document.createElement('a');
+                        a.className = 'old-release-btn';
+                        a.href = r.downloadUrl;
+                        a.download = r.fileName || '';
+                        a.textContent = 'İndir ' + r.version;
+                        item.appendChild(meta);
+                        item.appendChild(a);
+                        list.appendChild(item);
+                    });
+                    section.hidden = false;
+                })
+                .catch(() => {});
+        })();
     </script>
     <script src="holiday-page.js"></script>
 </body>

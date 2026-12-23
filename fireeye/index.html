@@ -559,6 +559,7 @@
             border-radius: 12px;
             padding: 16px;
             position: relative;
+            overflow-wrap: anywhere;
         }
         .comment-card:hover, .changelog-card:hover {
             border-color: var(--text-secondary);
@@ -775,8 +776,89 @@
             font-weight: 700;
             margin-bottom: 6px;
         }
-        .changelog-date { font-size: 0.75rem; color: var(--text-secondary); float: right; }
-        .changelog-desc { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; white-space: pre-line; }
+        .changelog-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding-right: 70px;
+        }
+        .changelog-head .changelog-version-badge { margin-bottom: 0; }
+        .changelog-date { font-size: 0.75rem; color: var(--text-secondary); margin-left: auto; white-space: nowrap; }
+        .changelog-desc { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+
+        /* Eski Sürümler (arşiv) */
+        .old-releases {
+            margin-top: 22px;
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 18px;
+            padding: 24px;
+        }
+        .old-releases[hidden] { display: none; }
+        .old-releases-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .old-releases-sub {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .old-releases-list { display: flex; flex-direction: column; gap: 10px; }
+        .old-release-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 16px;
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            background: var(--glass, rgba(255, 255, 255, 0.02));
+        }
+        .old-release-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .old-release-version {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        .old-release-info { font-size: 0.78rem; color: var(--text-secondary); }
+        .old-release-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--accent-glow, var(--surface-border));
+            color: var(--accent);
+            background: var(--accent-glow, transparent);
+            font-weight: 600;
+            font-size: 0.82rem;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        .old-release-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .old-releases-empty { font-size: 0.84rem; color: var(--text-secondary); }
+        body.light .old-releases {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.72));
+            border-color: rgba(20, 18, 12, 0.12);
+        }
+        @media (max-width: 520px) {
+            .old-releases { padding: 18px; }
+            .old-release-btn { width: 100%; justify-content: center; }
+            .changelog-head { padding-right: 0; }
+        }
 
         /* --- HESAP / GİRİŞ-KAYIT / CİHAZIM MODALI --- */
         .account-modal-overlay {
@@ -1685,7 +1767,7 @@
         <!-- Alev & Buhar Efektli Hero Kartı -->
         <div class="project-hero">
             <div class="hero-content">
-                <div class="status-pill" id="statusPillVersion" data-i18n="statusPill">v1.1 Kararlı Sürüm</div>
+                <div class="status-pill" id="statusPillVersion" data-i18n="statusPill">v2.0 Kararlı Sürüm</div>
                 <h1 class="visually-hidden">FireEye</h1>
                 <div class="hero-logo">
                     <svg class="hero-logo-svg" viewBox="0 0 240 292" role="img" aria-label="FireEye">
@@ -1734,7 +1816,14 @@
                     <h3 data-i18n="downloadTitle">FireEye Android Uygulaması</h3>
                     <p data-i18n="downloadSub">Android 7.0 ve üzeri cihazlarda çalışır.</p>
                 </div>
-                <button class="main-cta" onclick="startDownloadSimulation()" id="downloadBtnLabel" data-i18n="downloadBtn">APK İndir (v1.1)</button>
+                <button class="main-cta" onclick="startDownloadSimulation()" id="downloadBtnLabel" data-i18n="downloadBtn">APK İndir (v2.0)</button>
+            </div>
+
+            <!-- Eski Sürümler -->
+            <div class="old-releases" id="oldReleasesSection" hidden>
+                <h3 class="old-releases-title" data-i18n="oldReleasesTitle">Eski Sürümler</h3>
+                <p class="old-releases-sub" data-i18n="oldReleasesSub">Önceki kararlı sürümleri arşivden indirebilirsin.</p>
+                <div class="old-releases-list" id="oldReleasesList"></div>
             </div>
 
             <div class="ios-warning-banner">
@@ -2485,6 +2574,7 @@
         let comments = [];
         let screenshots = [];
         let changelogs = [];
+        let releaseHistory = [];
 
         // Yönetici modunda admin uçları, giriş ekranında girilen ADMIN_USER/ADMIN_PASS
         // bilgilerinden oluşturulan Basic başlığıyla çağrılır.
@@ -2535,6 +2625,64 @@
             updateVersionDisplay();
         }
 
+        async function loadReleaseHistory() {
+            try {
+                const res = await fetch(WORKER_BASE + '/release/history');
+                const data = await res.json();
+                releaseHistory = Array.isArray(data) ? data : [];
+            } catch (err) {
+                releaseHistory = [];
+            }
+            renderOldReleases();
+        }
+
+        function formatReleaseSize(bytes) {
+            const n = Number(bytes) || 0;
+            if (!n) return '';
+            return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+        }
+
+        function renderOldReleases() {
+            const section = document.getElementById('oldReleasesSection');
+            const list = document.getElementById('oldReleasesList');
+            if (!section || !list) return;
+            const oldOnes = (releaseHistory || []).filter(r => r && !r.isActive && r.version && r.downloadUrl);
+            if (!oldOnes.length) {
+                section.hidden = true;
+                list.innerHTML = '';
+                return;
+            }
+            section.hidden = false;
+            list.innerHTML = '';
+            oldOnes.forEach(r => {
+                const item = document.createElement('div');
+                item.className = 'old-release-item';
+                const meta = document.createElement('div');
+                meta.className = 'old-release-meta';
+                const ver = document.createElement('span');
+                ver.className = 'old-release-version';
+                ver.textContent = r.version;
+                const info = document.createElement('span');
+                info.className = 'old-release-info';
+                const parts = [];
+                if (r.createdAt) parts.push(String(r.createdAt).slice(0, 10));
+                const size = formatReleaseSize(r.fileSize);
+                if (size) parts.push(size);
+                parts.push('Android 7.0+');
+                info.textContent = parts.join(' • ');
+                meta.appendChild(ver);
+                meta.appendChild(info);
+                const a = document.createElement('a');
+                a.className = 'old-release-btn';
+                a.href = r.downloadUrl;
+                a.download = r.fileName || '';
+                a.textContent = feText('oldReleaseDownload') + ' ' + r.version;
+                item.appendChild(meta);
+                item.appendChild(a);
+                list.appendChild(item);
+            });
+        }
+
 
         function playClickSound(freq = 600, duration = 0.05, type = 'triangle') {
             try {
@@ -2565,6 +2713,7 @@
 
             loadReviews();
             loadChangelogs();
+            loadReleaseHistory();
             loadScreenshots();
             restoreUserSession();
             handleGithubCallback();
@@ -4705,7 +4854,7 @@
                 const card = document.createElement('div');
                 card.className = 'changelog-card';
                 card.innerHTML = `
-                    <div>
+                    <div class="changelog-head">
                         <span class="changelog-version-badge">${escapeHtml(ch.version)}</span>
                         <span class="changelog-date">${escapeHtml(ch.date)}</span>
                     </div>
@@ -5060,7 +5209,12 @@
 
                 downloadTitle: 'FireEye Android Uygulaması',
                 downloadSub: 'Android 7.0 ve üzeri cihazlarda çalışır.',
-                downloadBtn: 'APK İndir (v1.1)',
+                downloadBtn: 'APK İndir (v2.0)',
+                oldReleasesTitle: 'Eski Sürümler',
+                oldReleasesSub: 'Önceki kararlı sürümleri arşivden indirebilirsin.',
+                oldReleaseDownload: 'İndir',
+                oldReleaseCurrent: 'Güncel',
+                oldReleasesEmpty: 'Şu an arşivde eski sürüm yok.',
                 iosNote: '<strong>Not:</strong> Bu uygulama Android tabanlı sistemler için geliştirilmiştir. iOS (iPhone / iPad) cihazlarda çalışmaz.',
                 downloadStatus: 'APK paketi derleniyor...',
                 downloadDone: 'Uygulama başarıyla indirildi. Teşekkürler.',
@@ -5124,7 +5278,7 @@
                 downloadInProgress: 'APK paketi indiriliyor...',
                 downloadComplete: 'İndirme Tamamlandı!',
                 backHome: '← Geri Dön',
-                statusPill: 'v1.1 Kararlı Sürüm',
+                statusPill: 'v2.0 Kararlı Sürüm',
                 heroSubtitle: 'Yangın algılama ve erken uyarı sistemi.',
                 stableSuffix: 'Kararlı Sürüm',
                 downloadBtnPrefix: 'APK İndir',
@@ -5385,7 +5539,12 @@
 
                 downloadTitle: 'FireEye for Android',
                 downloadSub: 'Runs on Android 7.0 and later.',
-                downloadBtn: 'Download APK (v1.1)',
+                downloadBtn: 'Download APK (v2.0)',
+                oldReleasesTitle: 'Older Versions',
+                oldReleasesSub: 'You can download previous stable versions from the archive.',
+                oldReleaseDownload: 'Download',
+                oldReleaseCurrent: 'Current',
+                oldReleasesEmpty: 'No older versions in the archive yet.',
                 iosNote: '<strong>Note:</strong> This app is built for Android. It does not run on iOS (iPhone / iPad).',
                 downloadStatus: 'Compiling the APK package...',
                 downloadDone: 'Download complete. Thanks.',
@@ -5449,7 +5608,7 @@
                 downloadInProgress: 'Downloading the APK...',
                 downloadComplete: 'Download complete!',
                 backHome: '← Back',
-                statusPill: 'v1.1 Stable',
+                statusPill: 'v2.0 Stable',
                 heroSubtitle: 'Fire detection and early warning system.',
                 stableSuffix: 'Stable',
                 downloadBtnPrefix: 'Download APK',
@@ -5823,6 +5982,7 @@
             if (typeof renderComments === 'function') renderComments();
             if (typeof renderScreenshots === 'function') renderScreenshots();
             if (typeof renderChangelogs === 'function') renderChangelogs();
+            if (typeof renderOldReleases === 'function') renderOldReleases();
             if (typeof updateVersionDisplay === 'function') updateVersionDisplay();
             if (typeof aiApplyLang === 'function') aiApplyLang();
             document.querySelectorAll('.pw-toggle').forEach(btn => { if (typeof btn._sync === 'function') btn._sync(); });
