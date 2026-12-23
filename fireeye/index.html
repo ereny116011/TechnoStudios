@@ -3277,11 +3277,8 @@
             userDevices = Array.isArray(user.devices) ? user.devices : [];
             const remembered = localStorage.getItem('fireeye_selected_device');
             currentDevice = deviceByKey(remembered) || pickDefaultDevice(userDevices);
-            // Hatirlanan cihaz hic veri almadiysa (eski/olu kayit) canli olana gec.
-            if (currentDevice && !lastSeenMs(currentDevice)) {
-                const freshest = pickDefaultDevice(userDevices);
-                if (freshest && lastSeenMs(freshest) > 0) currentDevice = freshest;
-            }
+            // Hatirlanan cihaz veri almiyorsa (eski/olu kayit) canli olana gec.
+            currentDevice = preferActiveDevice(currentDevice, userDevices);
             renderDeviceSelect();
             startDeviceReading(currentDevice);
             // Cihaz listesi sayfa acikken degisebilir; 60 sn'de bir tazele.
@@ -3854,6 +3851,17 @@
             return best;
         }
 
+        // Secili cihaz son 60 sn icinde veri gondermediyse ve baska bir cihaz canliysa ona gec.
+        function preferActiveDevice(selected, list) {
+            if (!Array.isArray(list) || !list.length) return selected || null;
+            const freshest = pickDefaultDevice(list);
+            const freshMs = lastSeenMs(freshest);
+            if (freshMs > 0 && (Date.now() - freshMs) < 60000) {
+                if (!selected || (Date.now() - lastSeenMs(selected)) >= 60000) return freshest;
+            }
+            return selected || freshest;
+        }
+
         // Cihaz listesini sunucudan tazeler (yeni cihaz eklendiginde panel kendini gunceller).
         async function refreshUserDevices() {
             try {
@@ -3881,6 +3889,10 @@
                     startDeviceReading(pickDefaultDevice(userDevices));
                 } else {
                     currentDevice = deviceByKey(currentDevice.deviceKey);
+                    const active = preferActiveDevice(currentDevice, userDevices);
+                    if (active && active.deviceKey !== currentDevice.deviceKey) {
+                        startDeviceReading(active);
+                    }
                 }
             } catch (e) {}
         }
