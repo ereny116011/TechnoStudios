@@ -733,6 +733,74 @@
             border-color: var(--accent-border);
             background: var(--accent-soft);
         }
+    
+        /* Easter egg: açık temada header çizgisinde kar yığını + kartopu */
+        .corp-header { position: relative; }
+        #snow-pile-canvas {
+            display: none;
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 62%;
+            height: 28px;
+            z-index: 4;
+            touch-action: manipulation;
+            cursor: grab;
+        }
+        body.light-mode #snow-pile-canvas { display: block; }
+        #snow-pile-canvas.holding { cursor: grabbing; }
+        #snow-pile-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+        #snow-tip {
+            display: none;
+            position: absolute;
+            left: 50%;
+            bottom: 26px;
+            transform: translateX(-50%);
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #d7e3f0;
+            box-shadow: 0 4px 12px rgba(40, 70, 110, 0.12);
+            color: #3c5a7a;
+            font-size: 0.74rem;
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        body.light-mode #snow-tip { display: block; }
+        body.light-mode #snow-tip.show { opacity: 1; }
+        #snowball-layer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 210;
+        }
+        body.light-mode #snowball-layer { display: block; }
+        #held-snowball {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            margin: -11px 0 0 -11px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f4f8ff 55%, #cfe0f2 100%);
+            box-shadow: 0 3px 8px rgba(30, 50, 80, 0.28), inset -2px -3px 5px rgba(120, 150, 190, 0.25);
+            pointer-events: none;
+            z-index: 211;
+        }
+        #held-snowball.show { display: block; }
+        body.snow-holding, body.snow-holding * { cursor: crosshair !important; }
+        @media (max-width: 768px) {
+            #snow-tip { white-space: normal; width: max-content; max-width: 84vw; text-align: center; }
+        }
     </style>
     <style id="linear-theme">
         /* ——— Linear / Vercel esintili katman ——— */
@@ -983,6 +1051,9 @@
     <!-- Yılbaşı kar efekti -->
     <div id="holiday-ribbon" aria-hidden="true"></div>
     <canvas id="holiday-snow" aria-hidden="true"></canvas>
+    <!-- Beyaz tema sürprizi: kartopu katmanı -->
+    <canvas id="snowball-layer" aria-hidden="true"></canvas>
+    <div id="held-snowball" aria-hidden="true"></div>
 
     <!-- Doğrudan Akış Alanı -->
     <div class="main-wrapper">
@@ -995,6 +1066,8 @@
             <div class="corp-title-box">
                 <h1>TechnoStudios</h1>
             </div>
+            <canvas id="snow-pile-canvas" role="button" tabindex="0" aria-label="Kardan kartopu al"></canvas>
+            <div id="snow-tip" role="status" aria-hidden="true"></div>
         </div>
 
         <!-- Modüler Sekmeler -->
@@ -1389,6 +1462,7 @@
 
             // Yapay zeka paneli ayrı bir sözlük kullanır; dil değişince o da güncellenir.
             if (typeof window.aiApplyLang === 'function') window.aiApplyLang();
+            if (typeof window.snowEggApplyLang === 'function') window.snowEggApplyLang(lang);
         }
 
         // Açılışta kayıtlı dil tercihini uygula (varsayılan: TR)
@@ -1887,6 +1961,307 @@
                 if (greeted) render();
             };
             window.aiApplyLang();
+        })();
+    
+        // --- Easter egg: beyaz temada header çizgisindeki kar yığınından kartopu alıp atma ---
+        (function () {
+            const pileCanvas = document.getElementById('snow-pile-canvas');
+            const layer = document.getElementById('snowball-layer');
+            const heldEl = document.getElementById('held-snowball');
+            const tipEl = document.getElementById('snow-tip');
+            if (!pileCanvas || !layer || !heldEl) return;
+            const ctx = layer.getContext('2d');
+            const pctx = pileCanvas.getContext('2d');
+            const LEVEL_KEY = 'ts-snow-level';
+            const MIN_GRAB = 0.12;
+            const GRAB_COST = 0.075;
+            const GROW_PER_SEC = 0.012;
+            const DPR = Math.min(2, window.devicePixelRatio || 1);
+            const LANGS = {
+                tr: { hint: 'Kardan kartopu al — sonra atmak istediğin yere tıkla', wait: 'Kar yığını biraz daha büyüsün…' },
+                en: { hint: 'Grab a snowball — then click where you want to throw it', wait: 'Let the snow pile grow a little…' },
+                es: { hint: 'Coge una bola de nieve y luego haz clic donde quieras lanzarla', wait: 'Deja que la nieve se acumule un poco más…' }
+            };
+            let snowLevel = 0.55;
+            try { const saved = parseFloat(localStorage.getItem(LEVEL_KEY)); if (isFinite(saved)) snowLevel = Math.max(0, Math.min(1, saved)); } catch (e) {}
+            let holding = false;
+            let rafId = null;
+            let lastTs = 0;
+            let saveAcc = 0;
+            let tipTimer = null;
+            let tipHideTimer = null;
+            let hadEffects = false;
+            const balls = [];
+            const splats = [];
+            const parts = [];
+            const pointer = { x: 0, y: 0 };
+
+            function curLang() {
+                try { const l = localStorage.getItem('ts-lang'); return LANGS[l] ? l : 'tr'; } catch (e) { return 'tr'; }
+            }
+            function dict() { return LANGS[curLang()] || LANGS.tr; }
+            function showTip(text, ms) {
+                if (!tipEl) return;
+                if (text != null) tipEl.textContent = text;
+                tipEl.classList.add('show');
+                clearTimeout(tipHideTimer);
+                tipHideTimer = setTimeout(function () { tipEl.classList.remove('show'); }, ms || 3200);
+            }
+            function applyLang() {
+                const d = dict();
+                pileCanvas.setAttribute('aria-label', d.hint);
+                pileCanvas.title = d.hint;
+                if (tipEl) tipEl.textContent = d.hint;
+            }
+            window.snowEggApplyLang = function () { applyLang(); };
+
+            function pileAnchor() {
+                const r = pileCanvas.getBoundingClientRect();
+                return { x: r.left + r.width * 0.34, y: r.top + r.height * 0.34 };
+            }
+
+            function drawPile() {
+                const w = pileCanvas.clientWidth, h = pileCanvas.clientHeight;
+                if (!w || !h) return;
+                const pw = Math.round(w * DPR), ph = Math.round(h * DPR);
+                if (pileCanvas.width !== pw || pileCanvas.height !== ph) { pileCanvas.width = pw; pileCanvas.height = ph; }
+                pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                pctx.clearRect(0, 0, w, h);
+                const baseY = h - 3;
+                const maxH = h - 7;
+                const scale = 0.22 + 0.78 * snowLevel;
+                function topY(u) {
+                    const uu = Math.min(1, Math.max(0, u));
+                    const taper = Math.pow(Math.sin(Math.PI * uu), 0.5);
+                    const bumps = 0.68 + 0.2 * Math.sin(uu * Math.PI * 6.3 + 0.7) + 0.1 * Math.sin(uu * Math.PI * 13 + 2.1);
+                    return baseY - Math.max(0.6, maxH * scale * taper * bumps);
+                }
+                // yumuşak gölge
+                pctx.save();
+                pctx.fillStyle = 'rgba(90, 125, 170, 0.14)';
+                pctx.beginPath();
+                pctx.ellipse(w * 0.5, baseY + 1, w * 0.44, 3.5, 0, 0, Math.PI * 2);
+                pctx.fill();
+                pctx.restore();
+                const steps = Math.max(48, Math.round(w / 4));
+                pctx.beginPath();
+                pctx.moveTo(0, baseY + 2);
+                for (let i = 0; i <= steps; i++) { const u = i / steps; pctx.lineTo(u * w, topY(u)); }
+                pctx.lineTo(w, baseY + 2);
+                pctx.closePath();
+                const g = pctx.createLinearGradient(0, baseY - maxH, 0, baseY + 2);
+                g.addColorStop(0, '#ffffff');
+                g.addColorStop(0.55, '#f2f8ff');
+                g.addColorStop(1, '#d6e5f5');
+                pctx.fillStyle = g;
+                pctx.fill();
+                pctx.strokeStyle = 'rgba(135, 168, 208, 0.55)';
+                pctx.lineWidth = 1;
+                pctx.stroke();
+                // parıltılar
+                for (let i = 1; i <= 12; i++) {
+                    const u = i / 13;
+                    const x = u * w + Math.sin(i * 12.9) * 4;
+                    const y = topY(u) + 3 + Math.sin(i * 7.7) * 2;
+                    if (y < baseY - 0.5) {
+                        pctx.fillStyle = (i % 3 === 0) ? 'rgba(150, 182, 218, 0.45)' : 'rgba(255, 255, 255, 0.95)';
+                        pctx.beginPath();
+                        pctx.arc(x, y, 1.1 + (i % 2) * 0.5, 0, Math.PI * 2);
+                        pctx.fill();
+                    }
+                }
+                // çizgi üstü beyaz parlama
+                pctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                pctx.fillRect(0, baseY - 0.5, w, 2);
+            }
+
+            function drawBall(c, x, y, r, rot) {
+                const g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.12, x, y, r * 1.1);
+                g.addColorStop(0, '#ffffff');
+                g.addColorStop(0.58, '#f2f7fe');
+                g.addColorStop(1, '#c4d8ee');
+                c.beginPath();
+                c.arc(x, y, r, 0, Math.PI * 2);
+                c.fillStyle = g;
+                c.fill();
+                c.strokeStyle = 'rgba(140, 172, 210, 0.6)';
+                c.lineWidth = 1;
+                c.stroke();
+                c.fillStyle = 'rgba(140, 172, 210, 0.35)';
+                for (let i = 0; i < 3; i++) {
+                    const a = rot + i * 2.1;
+                    c.beginPath();
+                    c.arc(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45, r * 0.13, 0, Math.PI * 2);
+                    c.fill();
+                }
+            }
+
+            function resizeLayer() {
+                const w = Math.round(window.innerWidth * DPR), h = Math.round(window.innerHeight * DPR);
+                if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h; }
+            }
+
+            function grab(px, py) {
+                if (holding) return;
+                if (snowLevel < MIN_GRAB) { showTip(dict().wait, 2200); return; }
+                if (tipHideTimer) clearTimeout(tipHideTimer);
+                snowLevel = Math.max(0, snowLevel - GRAB_COST);
+                holding = true;
+                document.body.classList.add('snow-holding');
+                pileCanvas.classList.add('holding');
+                heldEl.classList.add('show');
+                if (typeof px === 'number') { pointer.x = px; pointer.y = py; }
+                heldEl.style.transform = 'translate(' + pointer.x + 'px,' + pointer.y + 'px) rotate(-12deg)';
+                showTip(dict().hint, 2000);
+            }
+            function cancelHold(refund) {
+                if (!holding) return;
+                holding = false;
+                document.body.classList.remove('snow-holding');
+                pileCanvas.classList.remove('holding');
+                heldEl.classList.remove('show');
+                if (refund) snowLevel = Math.min(1, snowLevel + GRAB_COST * 0.7);
+            }
+            function throwAt(tx, ty) {
+                if (!holding) return;
+                const a = pileAnchor();
+                holding = false;
+                document.body.classList.remove('snow-holding');
+                pileCanvas.classList.remove('holding');
+                heldEl.classList.remove('show');
+                const dist = Math.hypot(tx - a.x, ty - a.y);
+                const dur = Math.max(260, Math.min(720, 260 + dist * 0.55)) / 1000;
+                balls.push({ x0: a.x, y0: a.y, tx: tx, ty: ty, t: 0, dur: dur, arc: Math.min(160, 40 + dist * 0.22), r: 10.5 + Math.random() * 2, rot: Math.random() * 6 });
+                // ufak atış tozu
+                for (let i = 0; i < 4; i++) parts.push({ x: a.x, y: a.y, vx: (Math.random() - 0.5) * 1.4, vy: -Math.random() * 1.4, r: 1 + Math.random(), life: 0.35, age: 0 });
+            }
+            function splatAt(x, y) {
+                splats.push({ x: x, y: y, age: 0, life: 0.32 });
+                const n = 11 + Math.floor(Math.random() * 5);
+                for (let i = 0; i < n; i++) {
+                    const ang = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+                    const sp = 1.2 + Math.random() * 3.2;
+                    parts.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 0.8, r: 1.4 + Math.random() * 2.2, life: 0.45 + Math.random() * 0.25, age: 0 });
+                }
+            }
+
+            function frame(ts) {
+                rafId = requestAnimationFrame(frame);
+                if (!lastTs) lastTs = ts;
+                const dt = Math.min(0.05, (ts - lastTs) / 1000);
+                lastTs = ts;
+                snowLevel = Math.min(1, snowLevel + dt * GROW_PER_SEC);
+                saveAcc += dt;
+                if (saveAcc > 1.5) { saveAcc = 0; try { localStorage.setItem(LEVEL_KEY, snowLevel.toFixed(3)); } catch (e) {} }
+                drawPile();
+
+                resizeLayer();
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                const w = window.innerWidth, h = window.innerHeight;
+                const hasEffects = balls.length || parts.length || splats.length;
+                if (!hasEffects) { if (hadEffects) { ctx.clearRect(0, 0, w, h); hadEffects = false; } return; }
+                hadEffects = true;
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = balls.length - 1; i >= 0; i--) {
+                    const b = balls[i];
+                    b.t += dt;
+                    const p = Math.min(1, b.t / b.dur);
+                    const x = b.x0 + (b.tx - b.x0) * p;
+                    const y = b.y0 + (b.ty - b.y0) * p - b.arc * 4 * p * (1 - p);
+                    const r = b.r * (1 - 0.15 * p);
+                    drawBall(ctx, x, y, r, b.rot + p * 6);
+                    if (p >= 1) { splatAt(b.tx, b.ty); balls.splice(i, 1); }
+                }
+                for (let i = splats.length - 1; i >= 0; i--) {
+                    const sp = splats[i];
+                    sp.age += dt;
+                    const p = sp.age / sp.life;
+                    if (p >= 1) { splats.splice(i, 1); continue; }
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, 5 + p * 22, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.75 * (1 - p)).toFixed(3) + ')';
+                    ctx.lineWidth = 2.5 * (1 - p) + 0.5;
+                    ctx.stroke();
+                }
+                for (let i = parts.length - 1; i >= 0; i--) {
+                    const q = parts[i];
+                    q.age += dt;
+                    if (q.age >= q.life) { parts.splice(i, 1); continue; }
+                    q.vy += 9 * dt;
+                    q.x += q.vx * 60 * dt;
+                    q.y += q.vy * 60 * dt;
+                    const a = 1 - q.age / q.life;
+                    ctx.beginPath();
+                    ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.9 * a).toFixed(3) + ')';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(140, 175, 215, ' + (0.5 * a).toFixed(3) + ')';
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            }
+
+            function start() {
+                if (rafId != null) return;
+                lastTs = 0;
+                applyLang();
+                drawPile();
+                resizeLayer();
+                rafId = requestAnimationFrame(frame);
+                if (!tipTimer) { tipTimer = setTimeout(function () { tipTimer = null; showTip(dict().hint, 3200); }, 500); }
+            }
+            function stop() {
+                if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; }
+                balls.length = 0; parts.length = 0; splats.length = 0;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, layer.width, layer.height);
+                hadEffects = false;
+                cancelHold(false);
+                if (tipEl) tipEl.classList.remove('show');
+                try { localStorage.setItem(LEVEL_KEY, snowLevel.toFixed(3)); } catch (e) {}
+            }
+            function sync() {
+                if (document.body.classList.contains('light-mode')) start(); else stop();
+            }
+            window.snowEggSync = sync;
+
+            pileCanvas.addEventListener('click', function (e) {
+                if (holding) return;
+                grab(e.clientX, e.clientY);
+                e.stopPropagation();
+            });
+            pileCanvas.addEventListener('mouseenter', function () { if (!holding) showTip(dict().hint, 2200); });
+            pileCanvas.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (holding) throwAt(window.innerWidth * 0.5, window.innerHeight * 0.45);
+                    else { const r = pileCanvas.getBoundingClientRect(); grab(r.left + r.width * 0.34, r.top + r.height * 0.34); }
+                } else if (e.key === 'Escape') { cancelHold(true); }
+            });
+            document.addEventListener('pointermove', function (e) {
+                pointer.x = e.clientX; pointer.y = e.clientY;
+                if (holding) heldEl.style.transform = 'translate(' + pointer.x + 'px,' + pointer.y + 'px) rotate(-12deg)';
+            }, { passive: true });
+            document.addEventListener('click', function (e) {
+                if (!holding) return;
+                e.preventDefault();
+                e.stopPropagation();
+                throwAt(e.clientX, e.clientY);
+            }, true);
+            document.addEventListener('contextmenu', function (e) {
+                if (!holding) return;
+                e.preventDefault();
+                cancelHold(true);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && holding) cancelHold(true);
+            });
+            window.addEventListener('resize', function () { if (rafId != null) { drawPile(); resizeLayer(); } });
+            document.addEventListener('visibilitychange', function () { if (document.hidden) { try { localStorage.setItem(LEVEL_KEY, snowLevel.toFixed(3)); } catch (e) {} } });
+            new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            applyLang();
+            sync();
         })();
     </script>
 </body>
