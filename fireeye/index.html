@@ -2036,8 +2036,6 @@
                     <div class="sensor-stats" id="sensorStats" style="display:none;">
                         <div class="sensor-stat"><span class="k" data-i18n="temperature">Sıcaklık</span><span class="v" id="statSicaklik">&mdash;</span></div>
                         <div class="sensor-stat"><span class="k" data-i18n="humidity">Nem</span><span class="v" id="statNem">&mdash;</span></div>
-                        <div class="sensor-stat"><span class="k" data-i18n="gasLevel">Gaz (ADC)</span><span class="v" id="statGaz">&mdash;</span></div>
-                        <div class="sensor-stat"><span class="k" data-i18n="gasThreshold">Eşik</span><span class="v" id="statEsik">&mdash;</span></div>
                         <div class="sensor-stat"><span class="k" data-i18n="state">Durum</span><span class="v" id="statDurum">&mdash;</span></div>
                     </div>
 
@@ -2045,7 +2043,6 @@
                         <div class="chart-legend">
                             <span><i class="dot dot-temp"></i><span data-i18n="temperature">Sıcaklık</span> (&deg;C)</span>
                             <span><i class="dot dot-hum"></i><span data-i18n="humidity">Nem</span> (%)</span>
-                            <span><i class="dot dot-gas"></i><span data-i18n="gasLevel">Gaz (ADC)</span></span>
                             <span class="chart-hint" data-i18n="chartHint">Son 24 saat</span>
                         </div>
                         <canvas id="sensorChart"></canvas>
@@ -2064,10 +2061,7 @@
                             <button type="button" class="util-btn" onclick="requestDeviceStatus()" data-i18n="queryStatus">Durum Sorgula</button>
                             <button type="button" class="util-btn" onclick="testDeviceBuzzer()" data-i18n="buzzerTest">Buzzer Testi</button>
                         </div>
-                        <div class="device-control-row">
-                            <input type="number" id="gasThresholdInput" class="form-control" min="1" max="4095" placeholder="Eşik (1-4095)" data-i18n-placeholder="thresholdPlaceholder" style="max-width: 180px;">
-                            <button type="button" class="util-btn" onclick="setGasThreshold()" data-i18n="sendThreshold">Eşiği Gönder</button>
-                        </div>
+
                         <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;" data-i18n="commandNote">Komutlar 3 saniye içinde cihaza ulaşır. Cihaz çevrimdışıysa bağlandığında alır.</p>
                     </div>
 
@@ -3493,11 +3487,10 @@
         const CHART_MAX = 60;
         let chartHoverX = null;
 
-        function pushSensorPoint(sicaklik, nem, gaz) {
+        function pushSensorPoint(sicaklik, nem) {
             const t = Date.now();
             if (typeof sicaklik === 'number' && isFinite(sicaklik)) sensorSeries.sicaklik.push({ t, v: sicaklik });
             if (typeof nem === 'number' && isFinite(nem)) sensorSeries.nem.push({ t, v: nem });
-            if (typeof gaz === 'number' && isFinite(gaz)) sensorSeries.gaz.push({ t, v: gaz });
             Object.keys(sensorSeries).forEach(k => {
                 if (sensorSeries[k].length > CHART_MAX) sensorSeries[k].shift();
             });
@@ -3545,7 +3538,7 @@
             const axisText = light ? '#8a877e' : '#6b7178';
             const tooltipBg = light ? 'rgba(255,255,255,0.97)' : 'rgba(14,16,19,0.95)';
             const tooltipBorder = light ? 'rgba(20,18,12,0.14)' : 'rgba(255,255,255,0.14)';
-            const padL = 36, padR = 48, padT = 14, padB = 22;
+            const padL = 36, padR = 16, padT = 14, padB = 22;
             const plotW = cssW - padL - padR;
             const plotH = cssH - padT - padB;
 
@@ -3556,7 +3549,7 @@
                 ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
             }
 
-            const all = [].concat(sensorSeries.sicaklik, sensorSeries.nem, sensorSeries.gaz);
+            const all = [].concat(sensorSeries.sicaklik, sensorSeries.nem);
             if (!all.length) return;
 
             const tMin = Math.min.apply(null, all.map(p => p.t));
@@ -3564,24 +3557,9 @@
             const xFor = (t) => padL + (tMax === tMin ? plotW / 2 : ((t - tMin) / (tMax - tMin)) * plotW);
             const yForPct = (v) => padT + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
 
-            const gasVals = sensorSeries.gaz.map(p => p.v);
-            const gasMax = Math.max(1, deviceLive.esik || 0, ...gasVals, 1);
-            const yForGas = (v) => padT + plotH - (Math.max(0, Math.min(gasMax, v)) / gasMax) * plotH;
-
-            // Eşik çizgisi
-            if (deviceLive.esik != null && isFinite(deviceLive.esik)) {
-                const y = yForGas(deviceLive.esik);
-                ctx.save();
-                ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = light ? 'rgba(200,60,40,0.45)' : 'rgba(226,96,63,0.5)';
-                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-                ctx.restore();
-            }
-
             const series = [
                 { data: sensorSeries.sicaklik, color: '#e2603f', yFor: yForPct, fill: true },
                 { data: sensorSeries.nem, color: '#4aa3e2', yFor: yForPct, fill: true },
-                { data: sensorSeries.gaz, color: '#58c98a', yFor: yForGas, fill: false },
             ];
 
             series.forEach(s => {
@@ -3604,18 +3582,13 @@
                 }
             });
 
-            // Sol eksen: sıcaklık/nem (0-100), sağ eksen: gaz (0-gasMax)
+            // Sol eksen: sıcaklık/nem (0-100)
             ctx.fillStyle = axisText;
             ctx.font = '10px JetBrains Mono, monospace';
             ctx.textAlign = 'right';
             [0, 25, 50, 75, 100].forEach(v => {
                 const y = padT + plotH - (v / 100) * plotH;
                 ctx.fillText(String(v), padL - 6, y + 3);
-            });
-            ctx.textAlign = 'left';
-            [0, 0.25, 0.5, 0.75, 1].forEach(frac => {
-                const y = padT + plotH - frac * plotH;
-                ctx.fillText(String(Math.round(gasMax * frac)), padL + plotW + 6, y + 3);
             });
 
             // Hover: imlecin zamanına en yakın örnekler
@@ -3632,7 +3605,6 @@
             };
             const ps = nearest(sensorSeries.sicaklik);
             const pn = nearest(sensorSeries.nem);
-            const pg = nearest(sensorSeries.gaz);
 
             ctx.save();
             ctx.setLineDash([3, 3]);
@@ -3641,7 +3613,7 @@
             ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
             ctx.restore();
 
-            [[ps, yForPct, '#e2603f'], [pn, yForPct, '#4aa3e2'], [pg, yForGas, '#58c98a']].forEach(item => {
+            [[ps, yForPct, '#e2603f'], [pn, yForPct, '#4aa3e2']].forEach(item => {
                 const p = item[0];
                 if (!p) return;
                 ctx.fillStyle = item[2];
@@ -3651,9 +3623,8 @@
             const lines = [];
             if (ps) lines.push(feText('temperature') + ': ' + ps.v.toFixed(1) + ' °C');
             if (pn) lines.push(feText('humidity') + ': %' + pn.v.toFixed(0));
-            if (pg) lines.push(feText('gasLevel') + ': ' + pg.v);
             if (!lines.length) return;
-            const head = new Date((ps || pn || pg).t).toLocaleTimeString();
+            const head = new Date((ps || pn).t).toLocaleTimeString();
             const allLines = [head].concat(lines);
             ctx.font = '11px JetBrains Mono, monospace';
             let boxW = 0;
@@ -3711,22 +3682,12 @@
 
             const sic = deviceLive.sicaklik;
             const nem = deviceLive.nem;
-            const gaz = deviceLive.gaz;
-            const esik = deviceLive.esik;
 
             const sEl = document.getElementById('statSicaklik');
             const nEl = document.getElementById('statNem');
-            const gEl = document.getElementById('statGaz');
-            const eEl = document.getElementById('statEsik');
             const dEl = document.getElementById('statDurum');
             if (sEl) sEl.textContent = (sic != null && isFinite(sic)) ? sic.toFixed(1) + ' °C' : '—';
             if (nEl) nEl.textContent = (nem != null && isFinite(nem)) ? '%' + nem.toFixed(0) : '—';
-            if (gEl) {
-                gEl.textContent = (gaz != null && isFinite(gaz)) ? String(gaz) : '—';
-                const over = (gaz != null && esik != null && gaz >= esik);
-                gEl.style.color = over ? 'var(--danger)' : 'var(--text-primary)';
-            }
-            if (eEl) eEl.textContent = (esik != null && isFinite(esik)) ? String(esik) : '—';
             if (dEl) {
                 const muteBtn = document.getElementById('alarmMuteBtn');
                 const durumU = (deviceLive.durum || '').toUpperCase();
@@ -3764,9 +3725,9 @@
                 }
             }
 
-            // Grafiğe sıcaklık/nem/gaz içeren telemetri mesajları işlensin
-            if ((parsed.sicaklik != null || parsed.nem != null || parsed.gaz != null) && (!opts || opts.push !== false)) {
-                pushSensorPoint(sic, nem, gaz);
+            // Grafiğe sıcaklık/nem içeren telemetri mesajları işlensin
+            if ((parsed.sicaklik != null || parsed.nem != null) && (!opts || opts.push !== false)) {
+                pushSensorPoint(sic, nem);
             }
             if (st) st.style.display = 'grid';
             if (wrap) wrap.style.display = 'block';
@@ -3796,11 +3757,20 @@
             if (statusEl) statusEl.textContent = feText(key);
         }
 
+        function sanitizeTelemetryForDisplay(msg) {
+            return String(msg || '')
+                .replace(/(^|[;,])\s*(GAZ|ESIK)\s*[=:]\s*[^;,]*/gi, '')
+                .replace(/;;+/g, ';')
+                .replace(/^;+|;+$/g, '');
+        }
+
         function appendDeviceLog(msg) {
             const dataEl = document.getElementById('telemetryData');
             if (!dataEl || !msg) return;
+            const clean = sanitizeTelemetryForDisplay(msg);
+            if (!clean) return;
             const stamp = new Date().toLocaleTimeString();
-            dataEl.textContent = '[' + stamp + '] ' + msg + '\n' + dataEl.textContent;
+            dataEl.textContent = '[' + stamp + '] ' + clean + '\n' + dataEl.textContent;
             const lines = dataEl.textContent.split('\n');
             if (lines.length > 40) dataEl.textContent = lines.slice(0, 40).join('\n');
         }
@@ -4151,10 +4121,9 @@
                     const t = d.getTime();
                     if (p.sicaklik != null) sensorSeries.sicaklik.push({ t, v: p.sicaklik });
                     if (p.nem != null) sensorSeries.nem.push({ t, v: p.nem });
-                    if (p.gaz != null) sensorSeries.gaz.push({ t, v: p.gaz });
                 });
                 const wrap = document.getElementById('chartWrap');
-                const hasPoints = sensorSeries.sicaklik.length || sensorSeries.nem.length || sensorSeries.gaz.length;
+                const hasPoints = sensorSeries.sicaklik.length || sensorSeries.nem.length;
                 if (wrap && hasPoints) wrap.style.display = 'block';
                 drawSensorChart();
             } catch (e) {}
