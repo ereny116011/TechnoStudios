@@ -21,45 +21,50 @@
     <header class="site-bar">
         <a class="site-brand" href="./"><img src="technostudios_logo.jpg" alt="TechnoStudios"><span>TechnoStudios</span></a>
         <div class="site-bar-actions">
-            <a class="btn-ghost" href="./">Ana sayfa</a>
-            <a class="btn-ghost" href="fireeye/">FireEye</a>
+            <a class="btn-ghost" href="./" data-i18n="s0">Ana sayfa</a>
+            <a class="btn-ghost" href="fireeye/" data-i18n="s1">FireEye</a>
+            <select class="btn-ghost ts-lang-select" id="ts-lang-select" onchange="tsSetLang(this.value)" aria-label="Dil / Language">
+                <option value="tr">TR</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+            </select>
             <button class="btn-ghost" id="ts-theme-btn" onclick="toggleTsTheme(this)">Açık tema</button>
         </div>
     </header>
 
     <main class="page">
-        <p class="page-kicker">Yasal</p>
-        <h1>Çerez Politikası</h1>
-        <p class="page-updated">Son güncelleme: 19 Ekim 2026</p>
+        <p class="page-kicker" data-i18n="s25">Yasal</p>
+        <h1 data-i18n="s20">Çerez Politikası</h1>
+        <p class="page-updated" data-i18n="s26">Son güncelleme: 19 Ekim 2026</p>
 
-        <p>Bu politika, sitede kullanılan çerezler ve tarayıcı yerel depolama alanları hakkında bilgilendirme amacıyla hazırlanmıştır.</p>
+        <p data-i18n="s69">Bu politika, sitede kullanılan çerezler ve tarayıcı yerel depolama alanları hakkında bilgilendirme amacıyla hazırlanmıştır.</p>
 
-        <h2>1. Çerez kullanımı</h2>
-        <p>Sitemiz reklam veya izleme amaçlı çerez kullanmaz. Yalnızca hizmetin çalışması için gerekli teknik kayıtlar kullanılır.</p>
+        <h2 data-i18n="s70">1. Çerez kullanımı</h2>
+        <p data-i18n="s71">Sitemiz reklam veya izleme amaçlı çerez kullanmaz. Yalnızca hizmetin çalışması için gerekli teknik kayıtlar kullanılır.</p>
 
-        <h2>2. Yerel depolama (localStorage)</h2>
+        <h2 data-i18n="s72">2. Yerel depolama (localStorage)</h2>
         <ul>
-            <li><strong>ts-theme:</strong> seçtiğiniz tema (aydınlık/koyu) tercihini hatırlar.</li>
-            <li><strong>ts-lang:</strong> seçtiğiniz arayüz dilini hatırlar.</li>
-            <li><strong>theme:</strong> FireEye panelindeki tema tercihini hatırlar.</li>
-            <li><strong>fireeye_user / fireeye_selected_device:</strong> giriş yaptığınızda oturum token'ı ve seçili cihaz bilgisi tarayıcının yerel depolama alanında (localStorage) tutulur; çıkış yaptığınızda silinir.</li>
-            <li><strong>Yönetici oturumu:</strong> yönetici giriş bilgileri yalnızca sekme kapanınca silinen oturum deposunda (sessionStorage) tutulur.</li>
+            <li data-i18n="s73"><strong>ts-theme:</strong> seçtiğiniz tema (aydınlık/koyu) tercihini hatırlar.</li>
+            <li data-i18n="s74"><strong>ts-lang:</strong> seçtiğiniz arayüz dilini hatırlar.</li>
+            <li data-i18n="s75"><strong>theme:</strong> FireEye panelindeki tema tercihini hatırlar.</li>
+            <li data-i18n="s76"><strong>fireeye_user / fireeye_selected_device:</strong> giriş yaptığınızda oturum token'ı ve seçili cihaz bilgisi tarayıcının yerel depolama alanında (localStorage) tutulur; çıkış yaptığınızda silinir.</li>
+            <li data-i18n="s77"><strong>Yönetici oturumu:</strong> yönetici giriş bilgileri yalnızca sekme kapanınca silinen oturum deposunda (sessionStorage) tutulur.</li>
         </ul>
 
-        <h2>3. Üçüncü taraf</h2>
-        <p>Sosyal giriş sağlayıcıları (Google, Microsoft, GitHub) kendi giriş akışları sırasında kendi çerezlerini kullanabilir. Bu çerezler ilgili sağlayıcının politikalarına tabidir.</p>
+        <h2 data-i18n="s78">3. Üçüncü taraf</h2>
+        <p data-i18n="s79">Sosyal giriş sağlayıcıları (Google, Microsoft, GitHub) kendi giriş akışları sırasında kendi çerezlerini kullanabilir. Bu çerezler ilgili sağlayıcının politikalarına tabidir.</p>
 
-        <h2>4. Tercihlerinizi yönetme</h2>
-        <p>Tarayıcı ayarlarınızdan çerezleri ve yerel depolamayı temizleyebilir veya engelleyebilirsiniz. Tema ve dil tercihleri bu durumda varsayılan değerlere döner; giriş gerektiren işlevler çalışmayabilir.</p>
+        <h2 data-i18n="s80">4. Tercihlerinizi yönetme</h2>
+        <p data-i18n="s81">Tarayıcı ayarlarınızdan çerezleri ve yerel depolamayı temizleyebilir veya engelleyebilirsiniz. Tema ve dil tercihleri bu durumda varsayılan değerlere döner; giriş gerektiren işlevler çalışmayabilir.</p>
 
-        <div class="callout">Ayrıntılı veri işleme bilgisi için <a href="gizlilik.html">Gizlilik Politikası</a> ve <a href="kvkk.html">KVKK Aydınlatma Metni</a>'ne bakabilirsiniz.</div>
+        <div class="callout">Ayrıntılı veri işleme bilgisi için <a href="gizlilik.html" data-i18n="s17">Gizlilik Politikası</a> ve <a href="kvkk.html" data-i18n="s18">KVKK Aydınlatma Metni</a>'ne bakabilirsiniz.</div>
 
         <div class="legal-links">
-            <a href="gizlilik.html">Gizlilik Politikası</a>
-            <a href="kvkk.html">KVKK Aydınlatma Metni</a>
-            <a href="kullanim-sartlari.html">Kullanım Şartları</a>
-            <a href="cerez-politikasi.html">Çerez Politikası</a>
-            <a href="iletisim.html">İletişim</a>
+            <a href="gizlilik.html" data-i18n="s17">Gizlilik Politikası</a>
+            <a href="kvkk.html" data-i18n="s18">KVKK Aydınlatma Metni</a>
+            <a href="kullanim-sartlari.html" data-i18n="s19">Kullanım Şartları</a>
+            <a href="cerez-politikasi.html" data-i18n="s20">Çerez Politikası</a>
+            <a href="iletisim.html" data-i18n="s3">İletişim</a>
         </div>
     </main>
 
@@ -68,6 +73,7 @@
         <span><a href="gizlilik.html">Gizlilik</a> · <a href="kvkk.html">KVKK</a> · <a href="kullanim-sartlari.html">Kullanım Şartları</a> · <a href="cerez-politikasi.html">Çerezler</a> · <a href="iletisim.html">İletişim</a></span>
     </footer>
 
+    <script src="site-pages-i18n.js"></script>
     <script src="site-pages.js"></script>
 </body>
 </html>

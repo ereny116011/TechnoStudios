@@ -527,6 +527,23 @@
             font-size: 0.9rem;
         }
         .form-control:focus { outline: none; border-color: var(--accent); }
+        .form-control option,
+        .lang-select-fe option {
+            background: #17181c;
+            color: #f3f2f0;
+        }
+        body.light .form-control option,
+        body.light .lang-select-fe option {
+            background: #ffffff;
+            color: #191713;
+        }
+        .lang-select-fe {
+            padding: 0 8px;
+            cursor: pointer;
+            appearance: auto;
+            -webkit-appearance: auto;
+            -moz-appearance: auto;
+        }
 
         .star-rating-picker {
             display: flex;
@@ -1757,7 +1774,11 @@
             <button id="headerLoginBtn" class="util-btn" onclick="openAccountModal('login')" data-i18n="login">Giriş Yap</button>
             <button id="headerRegisterBtn" class="util-btn" onclick="openAccountModal('register')" style="border-color: var(--accent); color: var(--accent);" data-i18n="register">Kaydol</button>
             <button id="headerLogoutBtn" class="util-btn" onclick="handleUserLogout()" style="display:none; border-color: var(--accent); color: var(--accent);" data-i18n="logout">Çıkış Yap</button>
-            <button class="util-btn" onclick="toggleFeLang()" id="langBtn" title="Dil / Language" aria-label="Dil / Language">TR</button>
+            <select class="util-btn lang-select-fe" id="langSelect" onchange="applyFeLang(this.value)" title="Dil / Language" aria-label="Dil / Language">
+                <option value="tr">🇹🇷 TR</option>
+                <option value="en">🇬🇧 EN</option>
+                <option value="es">🇪🇸 ES</option>
+            </select>
             <button class="util-btn holiday-toggle-btn" onclick="toggleHolidayTheme()" id="holidayBtn" title="Yılbaşı Teması" aria-label="Yılbaşı Teması" aria-pressed="false">🎄</button>
             <button class="util-btn theme-toggle-btn" onclick="cycleThemeMode()" id="themeBtn" title="Tema Modu" aria-label="Tema Modu"></button>
         </div>
@@ -1986,7 +2007,7 @@
                 <form onsubmit="handleNewChangelog(event)">
                     <div class="form-group">
                         <label data-i18n="clVersionLabel">Sürüm Numarası (Örn: v1.1)</label>
-                        <input type="text" id="adminVersionInput" class="form-control" placeholder="v1.1" required>
+                        <input type="text" id="adminVersionInput" class="form-control" placeholder="v2.0" required>
                     </div>
                     <div class="form-group">
                         <label data-i18n="clChangesLabel">Değişiklikler ve Özellikler</label>
@@ -2701,7 +2722,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const savedMode = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+            const savedMode = (localStorage.getItem('ts-theme') || localStorage.getItem('theme')) === 'light' ? 'light' : 'dark';
             applyThemeMode(savedMode);
             initHolidayTheme();
             // Yönetici modunu, sekme oturumundaki admin bilgileri varsa geri yükle.
@@ -4446,11 +4467,11 @@
             document.body.classList.toggle('light', mode === 'light');
             const btn = document.getElementById('themeBtn');
             if (btn) btn.innerHTML = mode === 'light' ? ICON_SUN : ICON_MOON;
-            localStorage.setItem('theme', mode);
+            localStorage.setItem('ts-theme', mode);
         }
 
         function cycleThemeMode() {
-            const current = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+            const current = (localStorage.getItem('ts-theme') || localStorage.getItem('theme')) === 'light' ? 'light' : 'dark';
             applyThemeMode(current === 'dark' ? 'light' : 'dark');
         }
 
@@ -5205,7 +5226,7 @@
             feToastTimer = setTimeout(() => { el.className = 'fe-toast'; }, 4200);
         }
 
-        // --- Çoklu dil (TR/EN) ---
+        // --- Çoklu dil (TR/EN/ES) ---
         const FE_I18N = {
             tr: {
                 login: 'Giriş Yap', register: 'Kaydol', logout: 'Çıkış Yap', theme: 'Tema Modu', lang: 'Dil',
@@ -5866,6 +5887,340 @@
                 aiSug4: 'Who is on the team?',
                 showPassword: 'Show password',
                 hidePassword: 'Hide password'
+            },
+            es: {
+                login: "Iniciar sesión",
+                register: "Registrarse",
+                logout: "Cerrar sesión",
+                theme: "Modo de tema",
+                lang: "Idioma",
+                tabDownload: "Descargar",
+                tabFeatures: "Funciones",
+                tabScreenshots: "Capturas de pantalla",
+                tabSecurity: "Informe de seguridad",
+                tabReviews: "Reseñas",
+                tabFaq: "Preguntas frecuentes",
+                tabChangelog: "Notas de versión",
+                tabDevice: "Mi dispositivo",
+                tabAccounts: "Cuentas",
+                deviceTitle: "Mi dispositivo",
+                welcome: "Bienvenido",
+                verifyTitle: "Tu dirección de correo no está verificada.",
+                verifySub: "Enviamos un enlace de verificación a tu correo. Si no llegó, puedes reenviarlo.",
+                verifyResend: "Reenviar",
+                deviceStatusTitle: "Estado del dispositivo FireEye (en vivo)",
+                temperature: "Temperatura",
+                humidity: "Humedad",
+                state: "Estado",
+                chartHint: "Últimas 24 horas",
+                muteAlarm: "Silenciar alarma",
+                telemetryTitle: "Telemetría",
+                downloadTitle: "FireEye para Android",
+                downloadSub: "Funciona en dispositivos Android 7.0 o superior.",
+                downloadBtn: "Descargar APK (v2.0)",
+                oldReleasesTitle: "Versiones anteriores",
+                oldReleasesSub: "Puedes descargar versiones estables anteriores del archivo.",
+                oldReleaseDownload: "Descargar",
+                oldReleaseCurrent: "Actual",
+                oldReleasesEmpty: "Aún no hay versiones anteriores en el archivo.",
+                iosNote: "<strong>Nota:</strong> Esta aplicación está hecha para Android. No funciona en iOS (iPhone / iPad).",
+                downloadStatus: "Compilando el paquete APK...",
+                downloadDone: "Aplicación descargada correctamente. Gracias.",
+                feedbackAsk: "¿Quieres compartir tu experiencia con otros usuarios después de probar FireEye?",
+                ratingLabel: "Tu puntuación",
+                nameLabel: "Tu nombre / Organización",
+                namePlaceholder: "Ej: Ana García",
+                anonymousLabel: "Enviar de forma anónima",
+                commentLabel: "Tus comentarios",
+                commentPlaceholder: "¿Qué opinas de FireEye?",
+                publishReview: "Publicar reseña",
+                feat1Title: "Seguimiento de sensores en tiempo real",
+                feat1Desc: "Procesa datos de temperatura y humo con precisión de milisegundos.",
+                feat2Title: "SMS de emergencia",
+                feat2Desc: "Envía automáticamente un SMS de emergencia a los contactos guardados en caso de peligro.",
+                feat3Title: "Infraestructura en la nube",
+                feat3Desc: "Te permite seguir los datos del dispositivo y el estado de la alarma desde cualquier lugar con una infraestructura en la nube segura.",
+                feat4Title: "Configuración rápida",
+                feat4Desc: "Se activa en segundos sin ajustes complicados.",
+                shotAdminTitle: "Panel de administración: Añadir captura",
+                shotFileLabel: "Elegir imagen",
+                shotCaptionLabel: "Descripción (opcional)",
+                shotCaptionPlaceholder: "Ej: Pantalla principal",
+                shotUpload: "Subir captura",
+                shotEmpty: "Aún no se ha añadido ninguna captura.",
+                vtBadge: "✓ VirusTotal: 0/67 Informe limpio",
+                vtDetails: "Detalles →",
+                noReviews: "Aún no hay reseñas",
+                noReviewsShort: "Todavía no se ha escrito ninguna reseña.",
+                reviewCount: "Reseñas",
+                reviewCountOne: "Reseña",
+                downloadAppBtn: "Descargar aplicación",
+                reviewDelete: "Eliminar",
+                translateReviews: "Traducir reseñas",
+                showOriginalReviews: "Mostrar original",
+                translatingReviews: "Traduciendo...",
+                faq1q: "¿En qué dispositivos funciona FireEye?",
+                faq1a: "Funciona sin problemas en cualquier dispositivo Android 7.0 o superior. Todavía no hay soporte para iOS (iPhone/iPad).",
+                faq2q: "¿Qué permisos necesita la aplicación?",
+                faq2a: "La aplicación solicita contactos y SMS (para enviar SMS de emergencia), dispositivos cercanos / Wi-Fi (para conectarse al dispositivo) y notificaciones (para avisarte). No se requiere permiso de ubicación; no se comparte ningún dato con terceros sin tu permiso.",
+                faq3q: "¿Funciona sin conexión a internet?",
+                faq3a: "El seguimiento de sensores y las alertas locales funcionan sin internet. La copia de seguridad en la nube y las notificaciones SMS de emergencia necesitan conexión a internet o red móvil.",
+                faq4q: "¿El archivo de instalación es seguro?",
+                faq4a: "Sí. Cada versión se analiza en VirusTotal antes de publicarse. Puedes encontrar el último resultado en la pestaña \"Informe de seguridad\".",
+                faq5q: "¿Cómo puedo obtener soporte si tengo un problema?",
+                faq5a: "Puedes contactarnos a través de nuestra página de GitHub o dejar tus comentarios en la pestaña \"Reseñas\".",
+                clAdminTitle: "Panel de administración: Añadir nueva versión",
+                clVersionLabel: "Número de versión (Ej: v1.1)",
+                clChangesLabel: "Cambios y funciones",
+                clChangesPlaceholder: "- Se añadió integración de nuevos sensores.\n- Se optimizó la interfaz.",
+                clApkLabel: "Archivo APK (opcional — se sube directamente a GitHub desde tu navegador, hasta ~2 GB)",
+                clPublish: "Publicar nueva versión",
+                clHistoryTitle: "Historial de versiones y novedades",
+                downloadPreparing: "Compilando el paquete APK...",
+                downloadInProgress: "Descargando el paquete APK...",
+                downloadComplete: "¡Descarga completada!",
+                backHome: "← Volver",
+                statusPill: "v2.0 Versión estable",
+                heroSubtitle: "Sistema de detección de incendios y alerta temprana.",
+                stableSuffix: "Versión estable",
+                downloadBtnPrefix: "Descargar APK",
+                adminModeExit: "Modo admin (salir)",
+                footerRights: "&copy; 2026 TechnoStudios &bull; Todos los derechos reservados.",
+                footerPrivacy: "Privacidad",
+                footerTerms: "Términos de uso",
+                footerContact: "Contacto",
+                accountLoginTitle: "Inicia sesión en tu cuenta",
+                emailLabel: "Correo electrónico",
+                emailPlaceholder: "ejemplo@correo.com",
+                passwordLabel: "Contraseña",
+                passwordPlaceholder: "Contraseña",
+                or: "o",
+                forgotLink: "Olvidé mi contraseña",
+                noAccountLink: "¿No tienes cuenta? Regístrate",
+                accountEmailLabel: "Correo de tu cuenta",
+                sendResetBtn: "Enviar solicitud de restablecimiento",
+                registerSub: "Crea una cuenta de FireEye y sigue tu dispositivo desde aquí.",
+                fullNameLabel: "Nombre y apellidos",
+                fullNamePlaceholder: "Nombre y apellidos",
+                passwordHint: "Al menos 6 caracteres",
+                registerSubmit: "Registrarse",
+                haveAccountLink: "¿Ya tienes cuenta? Inicia sesión",
+                resetTitle: "Establecer nueva contraseña",
+                resetSub: "Llegaste aquí desde el enlace de tu correo. Elige una nueva contraseña.",
+                newPasswordLabel: "Nueva contraseña",
+                resetSubmit: "Actualizar contraseña",
+                forceTitle: "Por tu seguridad",
+                forceSub: "Debes cambiar el usuario y la contraseña temporales proporcionados por TechnoStudios.",
+                newEmailLabel: "Nuevo correo electrónico",
+                newEmailPlaceholder: "nuevo@correo.com",
+                newPasswordPlaceholder: "Nueva contraseña",
+                forceSubmit: "Actualizar datos",
+                adminAddUser: "Añadir cuenta",
+                tempPasswordLabel: "Contraseña temporal",
+                deviceNameLabel: "Nombre del dispositivo",
+                deviceNamePlaceholder: "Sensor del salón",
+                createUserHint: "Al crear la cuenta se genera el primer dispositivo y un token específico del dispositivo. El token se muestra una sola vez; escríbelo en el firmware.",
+                selectDevice: "Dispositivo",
+                addDevice: "Añadir dispositivo",
+                rotateToken: "Renovar token",
+                deleteDevice: "Eliminar dispositivo",
+                deviceTokenTitle: "Token del dispositivo",
+                tokenOnce: "Este token se muestra una sola vez. Cópialo y escríbelo en el campo DEVICE_TOKEN del firmware. Si lo pierdes, puedes generar uno nuevo con \"Renovar token\".",
+                deviceKeyLabel: "Clave del dispositivo",
+                deviceTokenLabel: "Token del dispositivo",
+                copyToken: "Copiar",
+                tokenCopied: "Token copiado.",
+                noToken: "sin token",
+                noDevice: "Aún no hay dispositivos. Crea uno con \"Añadir dispositivo\".",
+                waitingData: "Esperando datos del dispositivo...",
+                deviceOffline: "Dispositivo sin conexión — los últimos datos están desactualizados.",
+                deviceError: "No se pudieron obtener los datos del dispositivo.",
+                deviceNamePrompt: "Nombre del nuevo dispositivo:",
+                deviceAddFailed: "No se pudo añadir el dispositivo.",
+                rotateConfirm: "¿Renovar el token del dispositivo? El token anterior dejará de funcionar y habrá que actualizar el firmware.",
+                rotateFailed: "No se pudo renovar el token.",
+                deleteDeviceConfirm: "¿Eliminar este dispositivo y todo su historial?",
+                commandNote: "Los comandos llegan al dispositivo en 3 segundos. Si está sin conexión, los recibirá cuando se conecte.",
+                createAccountBtn: "Crear cuenta",
+                registeredAccounts: "Cuentas registradas",
+                screenshotAlt: "Captura de pantalla",
+                logoAlt: "Logotipo de FireEye",
+                closeAria: "Cerrar",
+                themeTitle: "Modo de tema",
+                holidayOn: "Tema navideño",
+                holidayOff: "Desactivar tema navideño",
+                star1: "1 estrella",
+                star2: "2 estrellas",
+                star3: "3 estrellas",
+                star4: "4 estrellas",
+                star5: "5 estrellas",
+                pageTitle: "FireEye — Sistema inteligente de detección de incendios y alerta temprana",
+                metaDescription: "Supervisa en tiempo real la temperatura ambiente y el humo, gestiona las alarmas y controla tu dispositivo de forma remota.",
+                jsonLdDescription: "Sistema inteligente de detección de incendios y alerta temprana. Supervisa en tiempo real la temperatura ambiente y el humo.",
+                adminExitAlert: "Se salió del modo administrador.",
+                tabEmail: "Correo",
+                adminEmailTitle: "Enviar correo",
+                emailRecipientLabel: "Correo del destinatario",
+                emailSubjectLabel: "Asunto",
+                emailBodyLabel: "Mensaje",
+                emailSubjectPlaceholder: "FireEye — Información",
+                emailBodyPlaceholder: "Escribe tu mensaje...",
+                emailSendBtn: "Enviar correo",
+                emailSending: "Enviando...",
+                emailSent: "Correo enviado.",
+                emailSendFailed: "No se pudo enviar el correo:",
+                contactInboxTitle: "Mensajes del formulario de soporte",
+                contactInboxHint: "Últimos mensajes del formulario de contacto. Usa \"Responder\" para rellenar el destinatario y el asunto.",
+                contactMsgReply: "Responder",
+                contactMsgEmpty: "Aún no hay mensajes de contacto.",
+                contactMsgLoadFailed: "No se pudieron cargar los mensajes de contacto.",
+                userLoadFailed: "No se pudo cargar la lista de cuentas.",
+                noUsers: "Aún no hay cuentas.",
+                userStatusReset: "Solicitó restablecer contraseña",
+                userStatusFirst: "Esperando primer inicio de sesión",
+                userStatusActive: "Activa",
+                newPasswordBtn: "Generar nueva contraseña",
+                userCreated: "Cuenta creada: ",
+                userCreateFailed: "No se pudo crear la cuenta: ",
+                resetUserConfirm: "¿restablecer a una nueva contraseña temporal? (la contraseña anterior dejará de funcionar)",
+                resetUserFailed: "No se pudo restablecer la contraseña: ",
+                resetUserDone: "nueva contraseña temporal:",
+                resetUserNote: "Comparte esta contraseña con el usuario - se le pedirá establecer la suya en el primer inicio de sesión.",
+                deleteUserConfirm: "¿seguro que quieres eliminar esta cuenta?",
+                deleteUserFailed: "No se pudo eliminar la cuenta.",
+                deleteFailed: "No se pudo eliminar.",
+                sessionExpired: "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+                reviewThanks: "¡Gracias por tu reseña!",
+                reviewFailed: "No se pudo enviar la reseña. Inténtalo de nuevo.",
+                reviewDeleteConfirm: "¿Seguro que quieres eliminar esta reseña?",
+                reviewDeleteFailed: "No se pudo eliminar la reseña.",
+                anonymousAuthor: "Usuario anónimo",
+                changelogDeleteConfirm: "¿Seguro que quieres eliminar esta nota de versión?",
+                changelogDeleteFailed: "No se pudo eliminar la nota de versión.",
+                changelogAdded: "¡Nueva versión publicada!",
+                changelogAddFailed: "No se pudo añadir la versión: ",
+                releaseSaveFailed: "No se pudo guardar la información de la versión",
+                requestFailed: "La solicitud falló.",
+                ghTokenPrompt: "Introduce un GitHub Personal Access Token (solo se guarda en esta sesión del navegador, necesita permiso Contents: Read and write en el repositorio TechnoStudios):",
+                ghTokenMissing: "No se introdujo ningún token de GitHub.",
+                ghReleaseChecking: "Comprobando la versión de GitHub...",
+                ghReleaseCreateFailed: "No se pudo crear la versión de GitHub",
+                ghTokenInvalid: "El token de GitHub no es válido.",
+                ghReleaseInfoFailed: "No se pudo obtener la información de la versión de GitHub",
+                ghReleaseBody: "Versiones APK subidas automáticamente.",
+                ghDeletingOld: "Eliminando el archivo antiguo...",
+                ghUploading: "Subiendo el APK a GitHub... (puede tardar un poco en archivos grandes)",
+                ghUploadFailed: "La subida a GitHub falló",
+                ghUploadedSaving: "APK subido, guardando...",
+                ghUploaded: "APK subido",
+                screenshotDeleteConfirm: "¿Seguro que quieres eliminar esta captura de pantalla?",
+                screenshotDeleteFailed: "No se pudo eliminar la captura de pantalla.",
+                screenshotAdded: "¡Captura de pantalla añadida!",
+                screenshotUploadFailed: "No se pudo subir la captura de pantalla: ",
+                compressFailed: "Error de compresión",
+                compressing: "Comprimiendo...",
+                uploading: "Subiendo...",
+                reorderFailed: "No se pudo guardar el orden.",
+                reorderFailedReload: "No se pudo guardar el orden. La página se recargará para volver al estado anterior.",
+                moveUp: "Mover arriba",
+                moveDown: "Mover abajo",
+                defaultScreenshotCaption: "Captura de pantalla",
+                deviceNoData: "Aún no hay datos del dispositivo.",
+                deviceConnected: "Conectado — última actualización: ",
+                rawData: "(datos sin procesar: ",
+                serverUnreachable: "No se pudo contactar con el servidor.",
+                deviceNone: "No hay ningún dispositivo vinculado a esta cuenta.",
+                connecting: "Conectando...",
+                muteSent: "Comando de silencio enviado al dispositivo.",
+                gasLevel: "Gas (ADC)",
+                gasThreshold: "Umbral",
+                warmingUp: "Calentando",
+                deviceControlsTitle: "Controles del dispositivo",
+                queryStatus: "Consultar estado",
+                buzzerTest: "Prueba de zumbador",
+                thresholdPlaceholder: "Umbral (1-4095)",
+                sendThreshold: "Enviar umbral",
+                commandSent: "Comando enviado al dispositivo.",
+                thresholdInvalid: "El umbral debe ser un número entre 1 y 4095.",
+                alarmDetected: "ALARMA: ¡Gas/humo detectado!",
+                alarmSilenced: "Alarma silenciada, cuenta atrás iniciada.",
+                deviceOnline: "El dispositivo está en línea.",
+                commandFailed: "No se pudo enviar el comando.",
+                commandConnFailed: "Error de conexión, no se pudo enviar el comando.",
+                verifySent: "Correo de verificación enviado. Revisa tu bandeja de entrada (y la carpeta de spam).",
+                sendFailed: "No se pudo enviar.",
+                connRetry: "Error de conexión, inténtalo de nuevo.",
+                passwordUpdateFailed: "No se pudo actualizar la contraseña.",
+                redirecting: "Redirigiendo...",
+                loginFailed: "Error al iniciar sesión",
+                registerFailed: "Error en el registro.",
+                resetEmailSent: "Si existe una cuenta con este correo, se ha enviado un enlace de restablecimiento.",
+                resetRequestFailed: "No se pudo enviar la solicitud, inténtalo de nuevo.",
+                updateFailed: "No se pudo actualizar",
+                googleNotConfigured: "El inicio de sesión con Google aún no está configurado.",
+                googleServiceFailed: "No se pudo cargar el servicio de Google. Actualiza la página e inténtalo de nuevo.",
+                googleLoginFailed: "Error al iniciar sesión con Google.",
+                msNotConfigured: "El inicio de sesión con Microsoft aún no está configurado.",
+                msServiceFailed: "No se pudo cargar el servicio de Microsoft. Actualiza la página e inténtalo de nuevo.",
+                msTokenFailed: "No se pudo obtener el token de acceso de Microsoft.",
+                msLoginFailed: "Error al iniciar sesión con Microsoft.",
+                msLoginFailed2: "No se pudo completar el inicio de sesión con Microsoft.",
+                ghNotConfigured: "El inicio de sesión con GitHub aún no está configurado.",
+                ghConfig: "El inicio de sesión con GitHub no está configurado en el servidor.",
+                ghIdentity: "No se pudo verificar la identidad de GitHub.",
+                ghNoEmail: "No se encontró un correo verificado en la cuenta de GitHub.",
+                ghLoginFailed: "No se pudo completar el inicio de sesión con GitHub.",
+                googleContinue: "Continuar con Google",
+                msContinue: "Continuar con Microsoft",
+                ghContinue: "Continuar con GitHub",
+                networkError: "No se puede contactar con el servidor. Comprueba tu conexión a internet; algunas redes (p. ej. Wi-Fi de escuela/trabajo) pueden bloquear la dirección del worker. Inténtalo de nuevo con datos móviles o en otra red.",
+                verifyOk: "Tu correo ha sido verificado. ¡Gracias!",
+                verifyExpired: "El enlace de verificación ha caducado. Envíalo de nuevo.",
+                verifyInvalid: "El enlace de verificación no es válido.",
+                security: "Seguridad",
+                twoFactorTitle: "Autenticación en dos pasos",
+                twoFactorEnable: "Activar",
+                twoFactorDisable: "Desactivar",
+                twoFactorEnableBtn: "Activar",
+                twoFactorSteps: "1) Pulsa \"Enviar código\"; recibirás un código de 6 dígitos en el correo de tu cuenta.<br>2) Introduce el código en el campo de abajo.<br>3) Pulsa \"Verificar y activar\". El código es válido durante 10 minutos.",
+                twoFactorResend: "Reenviar código",
+                twoFactorCodeLabel: "Código de 6 dígitos",
+                twoFactorCodeLabelVerify: "Código de verificación",
+                twoFactorVerifyEnable: "Verificar y activar",
+                twoFactorVerifyLogin: "Verificar e iniciar sesión",
+                backLink: "Volver",
+                twoFactorEmailSent: "Hemos enviado un código de 6 dígitos a tu correo.",
+                twoFactorSendFailed: "No se pudo enviar el código. Pulsa \"Volver\" e intenta iniciar sesión de nuevo.",
+                twoFactorVerifyFailed: "No se pudo verificar el código.",
+                twoFactorNeedLogin: "Disponible después de iniciar sesión.",
+                twoFactorStatusFailed: "No se pudo obtener el estado.",
+                twoFactorModeAlways: "Activado — se pide un código de 6 dígitos enviado a tu correo en cada inicio de sesión.",
+                twoFactorModeAuto: "Automático — se pide un código por correo si no has iniciado sesión durante más de {days} días; los inicios frecuentes no lo piden.",
+                twoFactorModeOff: "Desactivado — basta con la contraseña para iniciar sesión.",
+                twoFactorAskEveryLogin: "Pedir en cada inicio de sesión",
+                twoFactorDisableAll: "Desactivar por completo",
+                twoFactorDisableHint: "Introduce tu contraseña para desactivar la autenticación en dos pasos.",
+                twoFactorCodeSendFailed: "No se pudo enviar el código.",
+                twoFactorCodeSent: "Hemos enviado un código de 6 dígitos a tu correo.",
+                twoFactorNewCodeSent: "Se envió un nuevo código. Revisa tu correo.",
+                twoFactorEnabled: "Autenticación en dos pasos activada.",
+                twoFactorDisableFailed: "No se pudo desactivar.",
+                twoFactorDisabled: "Autenticación en dos pasos desactivada.",
+                devicePrefix: "Dispositivo ",
+                aiTitle: "Eren",
+                aiSub: "Asistente digital del equipo FireEye",
+                aiPlaceholder: "Escríbele algo a Eren...",
+                aiSendAria: "Enviar",
+                aiFoot: "Eren es una IA y puede cometer errores. En caso de emergencia, llama al 112.",
+                aiGreeting: "Hola, soy Eren. Soy el asistente digital del equipo FireEye. Puedo responder a tus preguntas sobre el proyecto, la instalación, el emparejamiento, el panel y la seguridad.",
+                aiThinking: "Eren está pensando",
+                aiError: "Ahora mismo no puedo responder. Comprueba tu conexión e inténtalo de nuevo; en caso de emergencia llama al 112.",
+                aiSug1: "Eren, ¿quién eres?",
+                aiSug2: "¿Qué es FireEye?",
+                aiSug3: "¿Cómo se instala FireEye?",
+                aiSug4: "¿Quiénes forman el equipo?",
+                showPassword: "Mostrar contraseña",
+                hidePassword: "Ocultar contraseña"
             }
         };
 
@@ -5927,12 +6282,15 @@
         }
 
         function currentFeLang() {
-            return localStorage.getItem('ts-lang') === 'en' ? 'en' : 'tr';
+            var saved = 'tr';
+            try { saved = localStorage.getItem('ts-lang') || 'tr'; } catch (e) {}
+            return FE_I18N[saved] ? saved : 'tr';
         }
 
         let feAppliedLang = null;
 
         function applyFeLang(lang) {
+            if (!FE_I18N[lang]) lang = 'tr';
             const langChanged = feAppliedLang !== lang;
             feAppliedLang = lang;
             const dict = FE_I18N[lang] || FE_I18N.tr;
@@ -5982,15 +6340,15 @@
                     } catch (e) {}
                 }
             }
-            const btn = document.getElementById('langBtn');
-            if (btn) btn.textContent = (lang === 'en') ? 'EN' : 'TR';
+            const langSel = document.getElementById('langSelect');
+            if (langSel) langSel.value = lang;
             const themeBtn = document.getElementById('themeBtn');
             if (themeBtn) { themeBtn.title = dict.themeTitle; themeBtn.setAttribute('aria-label', dict.themeTitle); }
             const holidayBtn = document.getElementById('holidayBtn');
             if (holidayBtn) updateHolidayButtonLabel(holidayBtn, document.body.classList.contains('holiday'));
             if (typeof refreshOAuthButtons === 'function' && langChanged) refreshOAuthButtons();
             try { localStorage.setItem('ts-lang', lang); } catch (e) {}
-            if (lang !== 'en') reviewsTranslated = false;
+            if (lang === 'tr') reviewsTranslated = false;
             if (typeof renderComments === 'function') renderComments();
             if (typeof renderScreenshots === 'function') renderScreenshots();
             if (typeof renderChangelogs === 'function') renderChangelogs();
@@ -6001,7 +6359,9 @@
         }
 
         function toggleFeLang() {
-            applyFeLang(currentFeLang() === 'en' ? 'tr' : 'en');
+            const order = ['tr', 'en', 'es'];
+            const cur = order.indexOf(currentFeLang());
+            applyFeLang(order[(cur + 1) % order.length]);
         }
 
         applyFeLang(currentFeLang());

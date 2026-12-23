@@ -169,8 +169,12 @@
         }
 
         .lang-select option {
-            background: var(--bg-surface);
-            color: var(--text-primary);
+            background: #15171b;
+            color: #e9e8e6;
+        }
+        body.light-mode .lang-select option {
+            background: #ffffff;
+            color: #17150f;
         }
 
         .tool-btn:hover, .lang-select:hover {
@@ -1306,7 +1310,9 @@
         };
 
         function changeLanguage(lang) {
+            if (!i18n[lang]) lang = 'tr';
             const data = i18n[lang] || i18n.tr;
+            document.documentElement.lang = lang;
             try { localStorage.setItem('ts-lang', lang); } catch (e) {}
 
             document.getElementById('tab-projects').textContent = data.tabProj;

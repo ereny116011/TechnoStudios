@@ -14,19 +14,29 @@
     <button type="button" id="feHolidayBtn" onclick="feHolidayToggle()" aria-label="Yılbaşı Teması" aria-pressed="false" title="Yılbaşı Teması">🎄</button>
 
     <div class="container">
-        <a href="../" class="back-btn">&larr; Ana Portala Dön</a>
+        <div class="subpage-toolbar">
+            <a href="../" class="back-btn" data-i18n="back">&larr; Ana Portala Dön</a>
+            <div class="subpage-actions">
+                <select id="feSubLang" class="sub-lang" onchange="feSubSetLang(this.value)" aria-label="Dil / Language">
+                    <option value="tr">TR</option>
+                    <option value="en">EN</option>
+                    <option value="es">ES</option>
+                </select>
+                <button type="button" id="feSubThemeBtn" class="sub-btn" onclick="feSubToggleTheme()" aria-label="Tema" title="Tema">🌙</button>
+            </div>
+        </div>
 
         <div class="header">
             <div class="app-icon">FE</div>
             <h1>FireEye</h1>
-            <p class="subtitle">Akıllı Yangın Algılama &amp; Erken Müdahale Sistemi</p>
+            <p class="subtitle" data-i18n="subtitle">Akıllı Yangın Algılama &amp; Erken Müdahale Sistemi</p>
         </div>
 
         <!-- Menü -->
         <div class="nav-tabs">
-            <a href="index.html">Özellikler</a>
-            <a href="security.html">Güvenlik</a>
-            <a href="download.html" class="active">İndir</a>
+            <a href="index.html" data-i18n="navFeatures">Özellikler</a>
+            <a href="security.html" data-i18n="navSecurity">Güvenlik</a>
+            <a href="download.html" class="active" data-i18n="navDownload">İndir</a>
         </div>
 
         <!-- İçerik -->
@@ -39,24 +49,71 @@
 
         <!-- Eski Sürümler -->
         <div class="old-releases" id="oldReleasesSection" hidden>
-            <h3 class="old-releases-title">Eski Sürümler</h3>
-            <p class="old-releases-sub">Önceki kararlı sürümleri arşivden indirebilirsin.</p>
+            <h3 class="old-releases-title" data-i18n="oldReleasesTitle">Eski Sürümler</h3>
+            <p class="old-releases-sub" data-i18n="oldReleasesSub">Önceki kararlı sürümleri arşivden indirebilirsin.</p>
             <div class="old-releases-list" id="oldReleasesList"></div>
         </div>
     </div>
 
     <script>
+        var latestVersion = 'v2.0';
+        var oldReleaseItems = [];
+
+        function renderDownloadTexts() {
+            if (typeof feSubText !== 'function') return;
+            var infoEl = document.getElementById('fileInfoText');
+            var latestBtn = document.getElementById('latestDownloadBtn');
+            var section = document.getElementById('oldReleasesSection');
+            var list = document.getElementById('oldReleasesList');
+            if (latestBtn) latestBtn.textContent = feSubText('downloadLatest', { v: latestVersion });
+            if (infoEl) infoEl.textContent = feSubText('fileInfo', { v: latestVersion });
+            if (!section || !list || !oldReleaseItems.length) return;
+            list.innerHTML = '';
+            function fmtSize(bytes) {
+                var n = Number(bytes) || 0;
+                if (!n) return '';
+                return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+            }
+            oldReleaseItems.forEach(function (r) {
+                var item = document.createElement('div');
+                item.className = 'old-release-item';
+                var meta = document.createElement('div');
+                meta.className = 'old-release-meta';
+                var ver = document.createElement('span');
+                ver.className = 'old-release-version';
+                ver.textContent = r.version;
+                var info = document.createElement('span');
+                info.className = 'old-release-info';
+                var parts = [];
+                if (r.createdAt) parts.push(String(r.createdAt).slice(0, 10));
+                var size = fmtSize(r.fileSize);
+                if (size) parts.push(size);
+                parts.push('Android 7.0+');
+                info.textContent = parts.join('  ');
+                meta.appendChild(ver);
+                meta.appendChild(info);
+                var a = document.createElement('a');
+                a.className = 'old-release-btn';
+                a.href = r.downloadUrl;
+                a.download = r.fileName || '';
+                a.textContent = feSubText('oldReleaseDownload', { v: r.version });
+                item.appendChild(meta);
+                item.appendChild(a);
+                list.appendChild(item);
+            });
+            section.hidden = false;
+        }
+        window.feSubOnLangChange = renderDownloadTexts;
+
         // Sürüm numarasını API'den almayı dene; erişilemezse varsayılan metin kalır.
-        const infoEl = document.getElementById('fileInfoText');
-        const latestBtn = document.getElementById('latestDownloadBtn');
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 4000);
         fetch('https://api.technoweb.win/release/latest', { signal: ctrl.signal })
             .then(res => res.ok ? res.json() : null)
             .then(data => {
                 if (data && data.version) {
-                    infoEl.textContent = 'Sürüm: ' + data.version + ' | Android 7.0+ Uyumluluğu';
-                    if (latestBtn) latestBtn.textContent = 'FireEye APK İndir (' + data.version + ')';
+                    latestVersion = data.version;
+                    renderDownloadTexts();
                 }
             })
             .catch(() => {})
@@ -67,49 +124,17 @@
             const section = document.getElementById('oldReleasesSection');
             const list = document.getElementById('oldReleasesList');
             if (!section || !list) return;
-            function fmtSize(bytes) {
-                const n = Number(bytes) || 0;
-                if (!n) return '';
-                return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
-            }
             fetch('https://api.technoweb.win/release/history')
                 .then(res => res.ok ? res.json() : null)
                 .then(data => {
-                    const oldOnes = (Array.isArray(data) ? data : []).filter(r => r && !r.isActive && r.version && r.downloadUrl);
-                    if (!oldOnes.length) return;
-                    list.innerHTML = '';
-                    oldOnes.forEach(r => {
-                        const item = document.createElement('div');
-                        item.className = 'old-release-item';
-                        const meta = document.createElement('div');
-                        meta.className = 'old-release-meta';
-                        const ver = document.createElement('span');
-                        ver.className = 'old-release-version';
-                        ver.textContent = r.version;
-                        const info = document.createElement('span');
-                        info.className = 'old-release-info';
-                        const parts = [];
-                        if (r.createdAt) parts.push(String(r.createdAt).slice(0, 10));
-                        const size = fmtSize(r.fileSize);
-                        if (size) parts.push(size);
-                        parts.push('Android 7.0+');
-                        info.textContent = parts.join(' • ');
-                        meta.appendChild(ver);
-                        meta.appendChild(info);
-                        const a = document.createElement('a');
-                        a.className = 'old-release-btn';
-                        a.href = r.downloadUrl;
-                        a.download = r.fileName || '';
-                        a.textContent = 'İndir ' + r.version;
-                        item.appendChild(meta);
-                        item.appendChild(a);
-                        list.appendChild(item);
-                    });
-                    section.hidden = false;
+                    oldReleaseItems = (Array.isArray(data) ? data : []).filter(r => r && !r.isActive && r.version && r.downloadUrl);
+                    if (!oldReleaseItems.length) return;
+                    renderDownloadTexts();
                 })
                 .catch(() => {});
         })();
     </script>
     <script src="holiday-page.js"></script>
+    <script src="subpage.js"></script>
 </body>
 </html>

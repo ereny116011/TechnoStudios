@@ -376,6 +376,74 @@ body.holiday .old-release-btn {
 body.holiday .old-release-btn:hover { color: #1a1a1a; background: #e8b949; }
 .old-releases-empty { font-size: 0.84rem; color: rgba(255, 255, 255, 0.6); }
 
+/* Alt sayfa araç çubuğu (dil + tema) */
+.subpage-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+.subpage-toolbar .back-btn { margin-bottom: 0; }
+.subpage-actions { display: flex; align-items: center; gap: 8px; }
+.sub-lang, .sub-btn {
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 10px;
+}
+.sub-btn { min-width: 36px; display: inline-flex; align-items: center; justify-content: center; }
+.sub-lang:hover, .sub-btn:hover { border-color: #ff4b2b; }
+.sub-lang option { background: #17181c; color: #f3f2f0; }
+
+/* Açık tema */
+body.light {
+    background-color: #f6f5f2;
+    background-image: radial-gradient(circle at 50% 20%, rgba(255, 75, 43, 0.12) 0%, transparent 60%);
+    color: #191713;
+}
+body.light .container {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(20, 18, 12, 0.12);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.12);
+}
+body.light .back-btn { color: #5f5d56; }
+body.light .back-btn:hover { color: #191713; }
+body.light .subtitle { color: #5f5d56; }
+body.light .nav-tabs { background: rgba(20, 18, 12, 0.04); border-color: rgba(20, 18, 12, 0.12); }
+body.light .nav-tabs button,
+body.light .nav-tabs a { color: #5f5d56; }
+body.light .nav-tabs button.active,
+body.light .nav-tabs a.active { color: #191713; background: rgba(194, 74, 43, 0.12); }
+body.light .nav-tabs button:hover:not(.active),
+body.light .nav-tabs a:hover:not(.active) { background: rgba(20, 18, 12, 0.06); color: #191713; }
+body.light .feature-card,
+body.light .old-releases,
+body.light .old-release-item { background: rgba(20, 18, 12, 0.04); border-color: rgba(20, 18, 12, 0.12); }
+body.light .feature-card p,
+body.light .security-details p { color: #3d3b35; }
+body.light .security-badge { background: rgba(0, 180, 90, 0.08); border-color: rgba(0, 160, 80, 0.3); }
+body.light .security-icon, body.light .security-details h4 { color: #078a45; }
+body.light .vt-link { color: #0969b8; }
+body.light .file-info,
+body.light .old-releases-sub,
+body.light .old-release-info,
+body.light .old-releases-empty { color: #5f5d56; }
+body.light .old-releases-title,
+body.light .old-release-version { color: #191713; }
+body.light .old-release-btn { color: #8a5a00; border-color: rgba(180, 130, 20, 0.45); background: rgba(232, 185, 73, 0.16); }
+body.light .old-release-btn:hover { color: #1a1a1a; background: #e8b949; }
+body.light .sub-lang,
+body.light .sub-btn { border-color: rgba(20, 18, 12, 0.16); background: rgba(20, 18, 12, 0.04); color: #191713; }
+body.light .sub-lang option { background: #ffffff; color: #191713; }
+body.light #feHolidayBtn { background: rgba(255, 255, 255, 0.85); color: #191713; border-color: rgba(20, 18, 12, 0.14); }
+
 @media (max-width: 600px) {
     body { padding: 20px 14px; }
     .container { padding: 26px 20px; border-radius: 18px; }

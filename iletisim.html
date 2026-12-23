@@ -21,16 +21,21 @@
     <header class="site-bar">
         <a class="site-brand" href="./"><img src="technostudios_logo.jpg" alt="TechnoStudios"><span>TechnoStudios</span></a>
         <div class="site-bar-actions">
-            <a class="btn-ghost" href="./">Ana sayfa</a>
-            <a class="btn-ghost" href="fireeye/">FireEye</a>
+            <a class="btn-ghost" href="./" data-i18n="s0">Ana sayfa</a>
+            <a class="btn-ghost" href="fireeye/" data-i18n="s1">FireEye</a>
+            <select class="btn-ghost ts-lang-select" id="ts-lang-select" onchange="tsSetLang(this.value)" aria-label="Dil / Language">
+                <option value="tr">TR</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+            </select>
             <button class="btn-ghost" id="ts-theme-btn" onclick="toggleTsTheme(this)">Açık tema</button>
         </div>
     </header>
 
     <main class="page">
-        <p class="page-kicker">Bize ulaşın</p>
-        <h1>İletişim</h1>
-        <p class="page-updated">Sorularınızı, destek taleplerinizi ve iş birliği önerilerinizi buradan iletebilirsiniz.</p>
+        <p class="page-kicker" data-i18n="s2">Bize ulaşın</p>
+        <h1 data-i18n="s3">İletişim</h1>
+        <p class="page-updated" data-i18n="s4">Sorularınızı, destek taleplerinizi ve iş birliği önerilerinizi buradan iletebilirsiniz.</p>
 
         <div class="contact-cards">
             <div class="contact-card">
@@ -46,52 +51,52 @@
         <form id="contactForm" class="form-grid" novalidate>
             <div class="row-2">
                 <div class="field">
-                    <label for="c-name">Ad Soyad</label>
+                    <label for="c-name" data-i18n="s5">Ad Soyad</label>
                     <input id="c-name" name="name" type="text" autocomplete="name" maxlength="80" required>
                 </div>
                 <div class="field">
-                    <label for="c-email">E-posta</label>
+                    <label for="c-email" data-i18n="s6">E-posta</label>
                     <input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" required>
                 </div>
             </div>
 
             <div class="field">
-                <label for="c-subject">Konu</label>
+                <label for="c-subject" data-i18n="s7">Konu</label>
                 <select id="c-subject" name="subject">
-                    <option value="destek">FireEye destek talebi</option>
-                    <option value="kurs">Eğitim / kurs kaydı</option>
-                    <option value="isbirligi">İş birliği / teklif</option>
-                    <option value="hata">Hata bildirimi</option>
-                    <option value="diger">Diğer</option>
+                    <option value="destek" data-i18n="s8">FireEye destek talebi</option>
+                    <option value="kurs" data-i18n="s9">Eğitim / kurs kaydı</option>
+                    <option value="isbirligi" data-i18n="s10">İş birliği / teklif</option>
+                    <option value="hata" data-i18n="s11">Hata bildirimi</option>
+                    <option value="diger" data-i18n="s12">Diğer</option>
                 </select>
             </div>
 
             <div class="field">
-                <label for="c-message">Mesajınız</label>
+                <label for="c-message" data-i18n="s13">Mesajınız</label>
                 <textarea id="c-message" name="message" maxlength="4000" placeholder="Kısaca durumu ve talebinizi yazın." required></textarea>
             </div>
 
             <!-- basit bot tuzağı: gerçek kullanıcılar görmez -->
             <input type="text" name="website" id="c-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
 
-            <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.85rem;color:var(--text-secondary);">
+            <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.85rem;color:var(--text-secondary);" data-i18n="s14">
                 <input type="checkbox" id="c-consent" required style="margin-top:4px;">
                 <span>Mesajımın talebimi yanıtlamak amacıyla işlenmesine ve <a href="gizlilik.html">Gizlilik Politikası</a> kapsamında değerlendirilmesine onay veriyorum.</span>
             </label>
 
             <div>
-                <button type="submit" class="btn-primary" id="c-submit">Mesajı Gönder</button>
+                <button type="submit" class="btn-primary" id="c-submit" data-i18n="s15">Mesajı Gönder</button>
             </div>
-            <p class="form-note">Gönderdiğiniz bilgiler yalnızca talebinizi yanıtlamak için kullanılır.</p>
+            <p class="form-note" data-i18n="s16">Gönderdiğiniz bilgiler yalnızca talebinizi yanıtlamak için kullanılır.</p>
         </form>
 
         <div class="form-status" id="c-status" role="status" aria-live="polite"></div>
 
         <div class="legal-links">
-            <a href="gizlilik.html">Gizlilik Politikası</a>
-            <a href="kvkk.html">KVKK Aydınlatma Metni</a>
-            <a href="kullanim-sartlari.html">Kullanım Şartları</a>
-            <a href="cerez-politikasi.html">Çerez Politikası</a>
+            <a href="gizlilik.html" data-i18n="s17">Gizlilik Politikası</a>
+            <a href="kvkk.html" data-i18n="s18">KVKK Aydınlatma Metni</a>
+            <a href="kullanim-sartlari.html" data-i18n="s19">Kullanım Şartları</a>
+            <a href="cerez-politikasi.html" data-i18n="s20">Çerez Politikası</a>
         </div>
     </main>
 
@@ -100,6 +105,7 @@
         <span><a href="gizlilik.html">Gizlilik</a> · <a href="kvkk.html">KVKK</a> · <a href="kullanim-sartlari.html">Kullanım Şartları</a> · <a href="cerez-politikasi.html">Çerezler</a> · <a href="iletisim.html">İletişim</a></span>
     </footer>
 
+    <script src="site-pages-i18n.js"></script>
     <script src="site-pages.js"></script>
     <script>
         (function () {
@@ -122,12 +128,12 @@
                 var consent = document.getElementById('c-consent').checked;
                 var honeypot = document.getElementById('c-website').value;
 
-                if (!name || !email || !message) { setStatus('err', 'Lütfen ad, e-posta ve mesaj alanlarını doldurun.'); return; }
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('err', 'Geçerli bir e-posta adresi girin.'); return; }
-                if (!consent) { setStatus('err', 'Göndermek için onay kutusunu işaretleyin.'); return; }
+                if (!name || !email || !message) { setStatus('err', tsPageT("Lütfen ad, e-posta ve mesaj alanlarını doldurun.")); return; }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('err', tsPageT("Geçerli bir e-posta adresi girin.")); return; }
+                if (!consent) { setStatus('err', tsPageT("Göndermek için onay kutusunu işaretleyin.")); return; }
 
                 submit.disabled = true;
-                setStatus('ok', 'Gönderiliyor...');
+                setStatus('ok', tsPageT("Gönderiliyor..."));
 
                 try {
                     var res = await fetch(WORKER_BASE + '/contact', {
@@ -138,12 +144,12 @@
                     var data = await res.json().catch(function () { return {}; });
                     if (res.ok && data.success) {
                         form.reset();
-                        setStatus('ok', 'Mesajınız iletildi. En kısa sürede size dönüş yapacağız.');
+                        setStatus('ok', tsPageT("Mesajınız iletildi. En kısa sürede size dönüş yapacağız."));
                     } else {
-                        setStatus('err', data.message || 'Gönderilemedi. Lütfen daha sonra tekrar deneyin.');
+                        setStatus('err', data.message || tsPageT("Gönderilemedi. Lütfen daha sonra tekrar deneyin."));
                     }
                 } catch (err) {
-                    setStatus('err', 'Bağlantı hatası. İnternet bağlantınızı kontrol edip tekrar deneyin.');
+                    setStatus('err', tsPageT("Bağlantı hatası. İnternet bağlantınızı kontrol edip tekrar deneyin."));
                 } finally {
                     submit.disabled = false;
                 }

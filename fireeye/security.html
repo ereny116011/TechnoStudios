@@ -13,31 +13,42 @@
     <button type="button" id="feHolidayBtn" onclick="feHolidayToggle()" aria-label="Yılbaşı Teması" aria-pressed="false" title="Yılbaşı Teması">🎄</button>
 
     <div class="container">
-        <a href="../" class="back-btn">&larr; Ana Portala Dön</a>
+        <div class="subpage-toolbar">
+            <a href="../" class="back-btn" data-i18n="back">&larr; Ana Portala Dön</a>
+            <div class="subpage-actions">
+                <select id="feSubLang" class="sub-lang" onchange="feSubSetLang(this.value)" aria-label="Dil / Language">
+                    <option value="tr">TR</option>
+                    <option value="en">EN</option>
+                    <option value="es">ES</option>
+                </select>
+                <button type="button" id="feSubThemeBtn" class="sub-btn" onclick="feSubToggleTheme()" aria-label="Tema" title="Tema">🌙</button>
+            </div>
+        </div>
 
         <div class="header">
             <div class="app-icon">FE</div>
             <h1>FireEye</h1>
-            <p class="subtitle">Akıllı Yangın Algılama & Erken Müdahale Sistemi</p>
+            <p class="subtitle" data-i18n="subtitle">Akıllı Yangın Algılama &amp; Erken Müdahale Sistemi</p>
         </div>
 
         <!-- Menü -->
         <div class="nav-tabs">
-            <a href="index.html">Özellikler</a>
-            <a href="security.html" class="active">Güvenlik</a>
-            <a href="download.html">İndir</a>
+            <a href="index.html" data-i18n="navFeatures">Özellikler</a>
+            <a href="security.html" class="active" data-i18n="navSecurity">Güvenlik</a>
+            <a href="download.html" data-i18n="navDownload">İndir</a>
         </div>
 
         <!-- İçerik -->
         <div class="security-badge">
             <div class="security-icon">VT</div>
             <div class="security-details">
-                <h4>0/67 - Temiz &amp; Güvenli</h4>
-                <p>FireEye APK dosyası VirusTotal üzerinden sektör lideri 67 farklı antivirüs motoru (Kaspersky, BitDefender, vb.) tarafından taranmış ve sistemin tamamen güvenli olduğu doğrulanmıştır.</p>
-                <a href="https://www.virustotal.com/gui/file/ad5b335b0abf4dadfbb550485cfe8c0ad1f2b311a4216b1f74383ad1b8add33d" class="vt-link" target="_blank" rel="noopener">VirusTotal Raporunu Görüntüle &nearr;</a>
+                <h4 data-i18n="secBadgeTitle">0/67 - Temiz &amp; Güvenli</h4>
+                <p data-i18n="secDesc">FireEye APK dosyası VirusTotal üzerinden sektör lideri 67 farklı antivirüs motoru (Kaspersky, BitDefender, vb.) tarafından taranmış ve sistemin tamamen güvenli olduğu doğrulanmıştır.</p>
+                <a href="https://www.virustotal.com/gui/file/ad5b335b0abf4dadfbb550485cfe8c0ad1f2b311a4216b1f74383ad1b8add33d" class="vt-link" target="_blank" rel="noopener" data-i18n="secVtLink">VirusTotal Raporunu Görüntüle &nearr;</a>
             </div>
         </div>
     </div>
     <script src="holiday-page.js"></script>
+    <script src="subpage.js"></script>
 </body>
 </html>

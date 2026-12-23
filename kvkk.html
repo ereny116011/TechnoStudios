@@ -21,53 +21,58 @@
     <header class="site-bar">
         <a class="site-brand" href="./"><img src="technostudios_logo.jpg" alt="TechnoStudios"><span>TechnoStudios</span></a>
         <div class="site-bar-actions">
-            <a class="btn-ghost" href="./">Ana sayfa</a>
-            <a class="btn-ghost" href="fireeye/">FireEye</a>
+            <a class="btn-ghost" href="./" data-i18n="s0">Ana sayfa</a>
+            <a class="btn-ghost" href="fireeye/" data-i18n="s1">FireEye</a>
+            <select class="btn-ghost ts-lang-select" id="ts-lang-select" onchange="tsSetLang(this.value)" aria-label="Dil / Language">
+                <option value="tr">TR</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+            </select>
             <button class="btn-ghost" id="ts-theme-btn" onclick="toggleTsTheme(this)">Açık tema</button>
         </div>
     </header>
 
     <main class="page">
-        <p class="page-kicker">Yasal</p>
-        <h1>KVKK Aydınlatma Metni</h1>
-        <p class="page-updated">Son güncelleme: 19 Ekim 2026</p>
+        <p class="page-kicker" data-i18n="s25">Yasal</p>
+        <h1 data-i18n="s18">KVKK Aydınlatma Metni</h1>
+        <p class="page-updated" data-i18n="s26">Son güncelleme: 19 Ekim 2026</p>
 
-        <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, veri sorumlusu <strong>TechnoStudios</strong> tarafından kişisel verilerinizin işlenmesine ilişkin olarak sizi bilgilendirmek amacıyla hazırlanmıştır.</p>
+        <p data-i18n="s51">Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, veri sorumlusu <strong>TechnoStudios</strong> tarafından kişisel verilerinizin işlenmesine ilişkin olarak sizi bilgilendirmek amacıyla hazırlanmıştır.</p>
 
-        <h2>1. Veri sorumlusunun kimliği</h2>
-        <p>Veri sorumlusu TechnoStudios'tur. İletişim için <a href="iletisim.html">iletişim sayfamızı</a> kullanabilirsiniz.</p>
+        <h2 data-i18n="s52">1. Veri sorumlusunun kimliği</h2>
+        <p data-i18n="s53">Veri sorumlusu TechnoStudios'tur. İletişim için <a href="iletisim.html">iletişim sayfamızı</a> kullanabilirsiniz.</p>
 
-        <h2>2. İşlenen kişisel veriler</h2>
+        <h2 data-i18n="s54">2. İşlenen kişisel veriler</h2>
         <ul>
-            <li><strong>Kimlik verisi:</strong> ad-soyad.</li>
-            <li><strong>İletişim verisi:</strong> e-posta adresi.</li>
-            <li><strong>Müşteri işlem verisi:</strong> hesap kayıt tarihi, giriş yöntemi, cihaz eşleştirme bilgisi.</li>
-            <li><strong>İşlem güvenliği verisi:</strong> şifre özetleri, oturum ve sıfırlama kayıtları.</li>
+            <li data-i18n="s55"><strong>Kimlik verisi:</strong> ad-soyad.</li>
+            <li data-i18n="s56"><strong>İletişim verisi:</strong> e-posta adresi.</li>
+            <li data-i18n="s57"><strong>Müşteri işlem verisi:</strong> hesap kayıt tarihi, giriş yöntemi, cihaz eşleştirme bilgisi.</li>
+            <li data-i18n="s58"><strong>İşlem güvenliği verisi:</strong> şifre özetleri, oturum ve sıfırlama kayıtları.</li>
         </ul>
 
-        <h2>3. İşleme amaçları ve hukuki sebep</h2>
-        <p>Kişisel verileriniz; üyelik sözleşmesinin kurulması ve ifası, hizmetin sunulması, güvenliğin sağlanması ve hukuki yükümlülüklerin yerine getirilmesi amaçlarıyla; KVKK m.5/2 kapsamındaki (sözleşmenin ifası, hukuki yükümlülük, meşru menfaat) hukuki sebeplere dayanılarak işlenir.</p>
+        <h2 data-i18n="s59">3. İşleme amaçları ve hukuki sebep</h2>
+        <p data-i18n="s60">Kişisel verileriniz; üyelik sözleşmesinin kurulması ve ifası, hizmetin sunulması, güvenliğin sağlanması ve hukuki yükümlülüklerin yerine getirilmesi amaçlarıyla; KVKK m.5/2 kapsamındaki (sözleşmenin ifası, hukuki yükümlülük, meşru menfaat) hukuki sebeplere dayanılarak işlenir.</p>
 
-        <h2>4. Aktarım</h2>
-        <p>Verileriniz; barındırma, kod deposu ve e-posta gönderimi gibi hizmetleri sağlayan tedarikçilerle, yalnızca hizmetin gerektirdiği ölçüde ve gerekli teknik/idari tedbirler alınarak paylaşılabilir. Reklam amaçlı üçüncü taraflarla paylaşılmaz.</p>
+        <h2 data-i18n="s61">4. Aktarım</h2>
+        <p data-i18n="s62">Verileriniz; barındırma, kod deposu ve e-posta gönderimi gibi hizmetleri sağlayan tedarikçilerle, yalnızca hizmetin gerektirdiği ölçüde ve gerekli teknik/idari tedbirler alınarak paylaşılabilir. Reklam amaçlı üçüncü taraflarla paylaşılmaz.</p>
 
-        <h2>5. Saklama süresi</h2>
-        <p>Verileriniz, işleme amacının gerektirdiği süre ve ilgili mevzuatta öngörülen süreler boyunca saklanır; bu sürelerin sonunda silinir veya anonim hâle getirilir.</p>
+        <h2 data-i18n="s63">5. Saklama süresi</h2>
+        <p data-i18n="s64">Verileriniz, işleme amacının gerektirdiği süre ve ilgili mevzuatta öngörülen süreler boyunca saklanır; bu sürelerin sonunda silinir veya anonim hâle getirilir.</p>
 
-        <h2>6. İlgili kişi olarak haklarınız</h2>
-        <p>KVKK m.11 uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını öğrenme, eksik/yanlış işlenmişse düzeltilmesini, silinmesini veya yok edilmesini isteme ve işlemenin sınırlandırılmasını talep etme haklarına sahipsiniz.</p>
+        <h2 data-i18n="s65">6. İlgili kişi olarak haklarınız</h2>
+        <p data-i18n="s66">KVKK m.11 uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını öğrenme, eksik/yanlış işlenmişse düzeltilmesini, silinmesini veya yok edilmesini isteme ve işlemenin sınırlandırılmasını talep etme haklarına sahipsiniz.</p>
 
-        <h2>7. Başvuru yöntemi</h2>
-        <p>Haklarınıza ilişkin taleplerinizi <a href="iletisim.html">iletişim sayfamız</a> üzerinden veya kayıtlı e-posta adresinizden bize ileterek kullanabilirsiniz. Talepleriniz en kısa sürede ve en geç mevzuatta öngörülen süre içinde yanıtlanır.</p>
+        <h2 data-i18n="s67">7. Başvuru yöntemi</h2>
+        <p data-i18n="s68">Haklarınıza ilişkin taleplerinizi <a href="iletisim.html">iletişim sayfamız</a> üzerinden veya kayıtlı e-posta adresinizden bize ileterek kullanabilirsiniz. Talepleriniz en kısa sürede ve en geç mevzuatta öngörülen süre içinde yanıtlanır.</p>
 
         <div class="callout">Bu metin genel bilgilendirme amaçlıdır ve hukuki danışmanlık yerine geçmez.</div>
 
         <div class="legal-links">
-            <a href="gizlilik.html">Gizlilik Politikası</a>
-            <a href="kvkk.html">KVKK Aydınlatma Metni</a>
-            <a href="kullanim-sartlari.html">Kullanım Şartları</a>
-            <a href="cerez-politikasi.html">Çerez Politikası</a>
-            <a href="iletisim.html">İletişim</a>
+            <a href="gizlilik.html" data-i18n="s17">Gizlilik Politikası</a>
+            <a href="kvkk.html" data-i18n="s18">KVKK Aydınlatma Metni</a>
+            <a href="kullanim-sartlari.html" data-i18n="s19">Kullanım Şartları</a>
+            <a href="cerez-politikasi.html" data-i18n="s20">Çerez Politikası</a>
+            <a href="iletisim.html" data-i18n="s3">İletişim</a>
         </div>
     </main>
 
@@ -76,6 +81,7 @@
         <span><a href="gizlilik.html">Gizlilik</a> · <a href="kvkk.html">KVKK</a> · <a href="kullanim-sartlari.html">Kullanım Şartları</a> · <a href="cerez-politikasi.html">Çerezler</a> · <a href="iletisim.html">İletişim</a></span>
     </footer>
 
+    <script src="site-pages-i18n.js"></script>
     <script src="site-pages.js"></script>
 </body>
 </html>

@@ -21,60 +21,65 @@
     <header class="site-bar">
         <a class="site-brand" href="./"><img src="technostudios_logo.jpg" alt="TechnoStudios"><span>TechnoStudios</span></a>
         <div class="site-bar-actions">
-            <a class="btn-ghost" href="./">Ana sayfa</a>
-            <a class="btn-ghost" href="fireeye/">FireEye</a>
+            <a class="btn-ghost" href="./" data-i18n="s0">Ana sayfa</a>
+            <a class="btn-ghost" href="fireeye/" data-i18n="s1">FireEye</a>
+            <select class="btn-ghost ts-lang-select" id="ts-lang-select" onchange="tsSetLang(this.value)" aria-label="Dil / Language">
+                <option value="tr">TR</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+            </select>
             <button class="btn-ghost" id="ts-theme-btn" onclick="toggleTsTheme(this)">Açık tema</button>
         </div>
     </header>
 
     <main class="page">
-        <p class="page-kicker">Yasal</p>
-        <h1>Gizlilik Politikası</h1>
-        <p class="page-updated">Son güncelleme: 19 Ekim 2026</p>
+        <p class="page-kicker" data-i18n="s25">Yasal</p>
+        <h1 data-i18n="s17">Gizlilik Politikası</h1>
+        <p class="page-updated" data-i18n="s26">Son güncelleme: 19 Ekim 2026</p>
 
-        <p>Bu politika, TechnoStudios ("biz") tarafından işletilen <strong>technoweb.win</strong> sitesi ve <strong>FireEye</strong> ürünü kapsamında kişisel verilerin nasıl toplandığını, kullanıldığını ve korunduğunu açıklar. Siteyi veya ürünü kullanarak bu politikayı okuduğunuzu kabul etmiş olursunuz.</p>
+        <p data-i18n="s27">Bu politika, TechnoStudios ("biz") tarafından işletilen <strong>technoweb.win</strong> sitesi ve <strong>FireEye</strong> ürünü kapsamında kişisel verilerin nasıl toplandığını, kullanıldığını ve korunduğunu açıklar. Siteyi veya ürünü kullanarak bu politikayı okuduğunuzu kabul etmiş olursunuz.</p>
 
-        <h2>1. İşlediğimiz veriler</h2>
+        <h2 data-i18n="s28">1. İşlediğimiz veriler</h2>
         <ul>
-            <li><strong>Hesap bilgileri:</strong> kayıt veya giriş sırasında verdiğiniz e-posta adresi, ad-soyad ve şifrenizin yalnızca geri döndürülemez şekilde özetlenmiş (hash) hâli.</li>
-            <li><strong>Sosyal giriş bilgileri:</strong> Google, Microsoft veya GitHub ile giriş yaptığınızda sağlayıcının paylaştığı e-posta ve görünen ad bilgisi.</li>
-            <li><strong>Cihaz verileri:</strong> FireEye cihazınızın gönderdiği sıcaklık, duman ve durum okumaları ile cihaza gönderilen komutlar.</li>
-            <li><strong>İletişim kayıtları:</strong> destek/iletişim formu üzerinden bize ilettiğiniz mesajlar ve iletişim bilgileri.</li>
-            <li><strong>Teknik veriler:</strong> hizmetin çalışması ve güvenliği için gereken sınırlı sunucu kayıtları.</li>
+            <li data-i18n="s29"><strong>Hesap bilgileri:</strong> kayıt veya giriş sırasında verdiğiniz e-posta adresi, ad-soyad ve şifrenizin yalnızca geri döndürülemez şekilde özetlenmiş (hash) hâli.</li>
+            <li data-i18n="s30"><strong>Sosyal giriş bilgileri:</strong> Google, Microsoft veya GitHub ile giriş yaptığınızda sağlayıcının paylaştığı e-posta ve görünen ad bilgisi.</li>
+            <li data-i18n="s31"><strong>Cihaz verileri:</strong> FireEye cihazınızın gönderdiği sıcaklık, duman ve durum okumaları ile cihaza gönderilen komutlar.</li>
+            <li data-i18n="s32"><strong>İletişim kayıtları:</strong> destek/iletişim formu üzerinden bize ilettiğiniz mesajlar ve iletişim bilgileri.</li>
+            <li data-i18n="s33"><strong>Teknik veriler:</strong> hizmetin çalışması ve güvenliği için gereken sınırlı sunucu kayıtları.</li>
         </ul>
 
-        <h2>2. Verileri neden işliyoruz</h2>
+        <h2 data-i18n="s34">2. Verileri neden işliyoruz</h2>
         <ul>
-            <li>Hesabınızı oluşturmak, giriş yapmanızı ve hesabınızı yönetmenizi sağlamak.</li>
-            <li>Cihazınızın ölçüm verilerini size göstermek ve uyarı/komut akışını işletmek.</li>
-            <li>Şifre sıfırlama, e-posta doğrulama ve güvenlik bildirimlerini göndermek.</li>
-            <li>Destek taleplerinizi yanıtlamak.</li>
-            <li>Hizmetin güvenliğini sağlamak ve kötüye kullanımı engellemek.</li>
+            <li data-i18n="s35">Hesabınızı oluşturmak, giriş yapmanızı ve hesabınızı yönetmenizi sağlamak.</li>
+            <li data-i18n="s36">Cihazınızın ölçüm verilerini size göstermek ve uyarı/komut akışını işletmek.</li>
+            <li data-i18n="s37">Şifre sıfırlama, e-posta doğrulama ve güvenlik bildirimlerini göndermek.</li>
+            <li data-i18n="s38">Destek taleplerinizi yanıtlamak.</li>
+            <li data-i18n="s39">Hizmetin güvenliğini sağlamak ve kötüye kullanımı engellemek.</li>
         </ul>
 
-        <h2>3. Verilerin saklanması ve güvenliği</h2>
-        <p>Veriler, hizmeti barındıran bulut altyapısında (Cloudflare Workers ve D1) saklanır. Şifreler düz metin olarak tutulmaz; güçlü bir özetleme algoritmasıyla (PBKDF2) saklanır. Şifre sıfırlama bağlantılarının kendisi değil, yalnızca geri döndürülemez özetleri veritabanında bulunur ve bu bağlantılar kısa süre geçerlidir.</p>
+        <h2 data-i18n="s40">3. Verilerin saklanması ve güvenliği</h2>
+        <p data-i18n="s41">Veriler, hizmeti barındıran bulut altyapısında (Cloudflare Workers ve D1) saklanır. Şifreler düz metin olarak tutulmaz; güçlü bir özetleme algoritmasıyla (PBKDF2) saklanır. Şifre sıfırlama bağlantılarının kendisi değil, yalnızca geri döndürülemez özetleri veritabanında bulunur ve bu bağlantılar kısa süre geçerlidir.</p>
 
-        <h2>4. Üçüncü taraf hizmetler</h2>
-        <p>Hizmetin sunulması için sınırlı sayıda üçüncü taraf hizmet kullanılır: barındırma (Cloudflare), kod deposu (GitHub) ve işlemsel e-posta gönderimi (Maileroo). Bu hizmetler yalnızca hizmetin çalışması için gereken veriye erişir.</p>
+        <h2 data-i18n="s42">4. Üçüncü taraf hizmetler</h2>
+        <p data-i18n="s43">Hizmetin sunulması için sınırlı sayıda üçüncü taraf hizmet kullanılır: barındırma (Cloudflare), kod deposu (GitHub) ve işlemsel e-posta gönderimi (Maileroo). Bu hizmetler yalnızca hizmetin çalışması için gereken veriye erişir.</p>
 
-        <h2>5. Paylaşım</h2>
-        <p>Kişisel verilerinizi reklam amacıyla satmayız veya kiralamayız. Veriler yalnızca yasal bir yükümlülük hâlinde yetkili kurumlarla paylaşılabilir.</p>
+        <h2 data-i18n="s44">5. Paylaşım</h2>
+        <p data-i18n="s45">Kişisel verilerinizi reklam amacıyla satmayız veya kiralamayız. Veriler yalnızca yasal bir yükümlülük hâlinde yetkili kurumlarla paylaşılabilir.</p>
 
-        <h2>6. Haklarınız</h2>
-        <p>Kişisel verilerinize erişme, düzeltme, silme ve işlenmesine itiraz etme haklarınız vardır. Talepleriniz için <a href="iletisim.html">iletişim</a> sayfasını kullanabilir veya bize e-posta ile ulaşabilirsiniz. Ayrıntılar için <a href="kvkk.html">KVKK Aydınlatma Metni</a>'ne bakabilirsiniz.</p>
+        <h2 data-i18n="s46">6. Haklarınız</h2>
+        <p data-i18n="s47">Kişisel verilerinize erişme, düzeltme, silme ve işlenmesine itiraz etme haklarınız vardır. Talepleriniz için <a href="iletisim.html">iletişim</a> sayfasını kullanabilir veya bize e-posta ile ulaşabilirsiniz. Ayrıntılar için <a href="kvkk.html">KVKK Aydınlatma Metni</a>'ne bakabilirsiniz.</p>
 
-        <h2>7. Değişiklikler</h2>
-        <p>Bu politika zaman zaman güncellenebilir. Önemli değişikliklerde güncel sürüm bu sayfada yayımlanır.</p>
+        <h2 data-i18n="s48">7. Değişiklikler</h2>
+        <p data-i18n="s49">Bu politika zaman zaman güncellenebilir. Önemli değişikliklerde güncel sürüm bu sayfada yayımlanır.</p>
 
         <div class="callout">Bu metin genel bilgilendirme amaçlıdır ve hukuki danışmanlık yerine geçmez.</div>
 
         <div class="legal-links">
-            <a href="gizlilik.html">Gizlilik Politikası</a>
-            <a href="kvkk.html">KVKK Aydınlatma Metni</a>
-            <a href="kullanim-sartlari.html">Kullanım Şartları</a>
-            <a href="cerez-politikasi.html">Çerez Politikası</a>
-            <a href="iletisim.html">İletişim</a>
+            <a href="gizlilik.html" data-i18n="s17">Gizlilik Politikası</a>
+            <a href="kvkk.html" data-i18n="s18">KVKK Aydınlatma Metni</a>
+            <a href="kullanim-sartlari.html" data-i18n="s19">Kullanım Şartları</a>
+            <a href="cerez-politikasi.html" data-i18n="s20">Çerez Politikası</a>
+            <a href="iletisim.html" data-i18n="s3">İletişim</a>
         </div>
     </main>
 
@@ -83,6 +88,7 @@
         <span><a href="gizlilik.html">Gizlilik</a> · <a href="kvkk.html">KVKK</a> · <a href="kullanim-sartlari.html">Kullanım Şartları</a> · <a href="cerez-politikasi.html">Çerezler</a> · <a href="iletisim.html">İletişim</a></span>
     </footer>
 
+    <script src="site-pages-i18n.js"></script>
     <script src="site-pages.js"></script>
 </body>
 </html>
