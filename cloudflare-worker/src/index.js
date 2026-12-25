@@ -793,6 +793,132 @@ function emailLayout({ preheader = '', icon = '', heading, intro, greeting = '',
 </body></html>`;
 }
 
+// Şifre sıfırlama e-postası: sade, modern kart düzeni.
+// Kullanıcının panelde seçtiği temaya (açık/koyu) uyar; yılbaşı teması açıksa
+// üstte kar taneli kış şeridi gösterir.
+function passwordResetEmail({ resetLink, theme = 'dark', holiday = false }) {
+    const isLight = theme === 'light';
+    const P = isLight ? {
+        pageBg: '#f4f5f7',
+        cardBg: '#ffffff',
+        cardBorder: '#e4e7ec',
+        cardShadow: '0 14px 40px rgba(17,24,39,0.08)',
+        text: '#111827',
+        secondary: '#4b5563',
+        muted: '#8b93a1',
+        accent: '#e14a12',
+        accentDark: '#c53d0b',
+        buttonShadow: '0 8px 20px rgba(225,74,18,0.22)',
+        linkBg: '#f9fafb',
+        linkBorder: '#e5e7eb',
+        linkLabel: '#6b7280',
+        linkText: '#374151',
+        noteBg: '#fff4ee',
+        noteBorder: '#f1a37e',
+        noteText: '#7c3a1d',
+        footerBg: '#fafbfc',
+        footerText: '#6b7280',
+        snowBg: '#eaf2fb',
+        snowText: '#7ca1c9',
+        snowDot: '#c9dcf1',
+        flameBg: '#fff0e8'
+    } : {
+        pageBg: '#090a0d',
+        cardBg: '#12141a',
+        cardBorder: '#242936',
+        cardShadow: '0 18px 50px rgba(0,0,0,0.45)',
+        text: '#f4f6f9',
+        secondary: '#a7aeba',
+        muted: '#757d8c',
+        accent: '#ff5c1f',
+        accentDark: '#ff7a45',
+        buttonShadow: '0 10px 26px rgba(255,92,31,0.24)',
+        linkBg: '#181b22',
+        linkBorder: '#2a3040',
+        linkLabel: '#8d95a5',
+        linkText: '#e5e7eb',
+        noteBg: '#181b22',
+        noteBorder: '#4b5563',
+        noteText: '#b8bfcb',
+        footerBg: '#0f1115',
+        footerText: '#8b93a1',
+        snowBg: '#161e2d',
+        snowText: '#dbeafe',
+        snowDot: '#8fb4dc',
+        flameBg: '#2a1a12'
+    };
+    const FONT = "'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+    const MONO = "Consolas,Menlo,Monaco,'Courier New',monospace";
+    const year = new Date().getFullYear();
+    const safeLink = escapeHtml(resetLink);
+
+    const snowRow = holiday ? `
+    <tr><td style="padding:0;background:${P.snowBg};background-image:radial-gradient(circle,${P.snowDot} 1.5px,transparent 1.8px),radial-gradient(circle,${P.snowDot} 1px,transparent 1.3px);background-size:34px 26px,22px 20px;background-position:0 0,12px 8px;">
+      <div style="padding:14px 10px 13px;text-align:center;font-family:${FONT};font-size:13px;line-height:1.2;color:${P.snowText};white-space:nowrap;overflow:hidden;">
+        <span class="fe-snow">&#10052;</span>&nbsp;&nbsp;&#10052;&nbsp;&nbsp;<span class="fe-snow">&#10052;</span>&nbsp;&nbsp;&#10052;&nbsp;&nbsp;<span class="fe-snow">&#10052;</span>&nbsp;&nbsp;&#10052;&nbsp;&nbsp;<span class="fe-snow">&#10052;</span>&nbsp;&nbsp;&#10052;&nbsp;&nbsp;<span class="fe-snow">&#10052;</span>&nbsp;&nbsp;&#10052;&nbsp;&nbsp;<span class="fe-snow">&#10052;</span>
+      </div>
+    </td></tr>` : '';
+
+    return `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="${isLight ? 'light' : 'dark'}">
+<meta name="supported-color-schemes" content="${isLight ? 'light' : 'dark'}">
+<title>FireEye — Şifre Sıfırlama</title>
+<style>
+  a { text-decoration: none; }
+  .fe-btn { transition: background .15s ease; }
+  .fe-btn:hover { background: ${P.accentDark} !important; }
+  @keyframes feSnowDrift { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+  .fe-snow { display: inline-block; animation: feSnowDrift 2.8s ease-in-out infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { .fe-snow { animation: none; } }
+  @media (max-width: 520px) {
+    .fe-pad { padding-left: 22px !important; padding-right: 22px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:${P.pageBg};-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Şifreni sıfırlamak için bağlantın hazır — 30 dakika geçerli.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${P.pageBg}" style="background:${P.pageBg};">
+<tr><td align="center" style="padding:32px 14px;">
+  <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:${P.cardBg};border:1px solid ${P.cardBorder};border-radius:20px;overflow:hidden;box-shadow:${P.cardShadow};">
+    ${snowRow}
+    <tr><td class="fe-pad" style="padding:26px 34px 0;font-family:${FONT};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td align="left" style="font-family:${FONT};">
+          <span style="display:inline-block;width:32px;height:32px;line-height:32px;border-radius:10px;background:${P.flameBg};text-align:center;font-size:16px;vertical-align:middle;">&#128293;</span>
+          <span style="font-size:17px;font-weight:800;letter-spacing:-0.2px;color:${P.text};vertical-align:middle;margin-left:8px;">FireEye</span>
+        </td>
+        <td align="right" style="font-family:${FONT};font-size:12px;font-weight:600;color:${P.muted};vertical-align:middle;">Şifre sıfırlama</td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="fe-pad" style="padding:26px 34px 36px;font-family:${FONT};">
+      <h1 style="margin:0;font-family:${FONT};font-size:26px;line-height:1.25;font-weight:800;color:${P.text};letter-spacing:-0.4px;">Şifreni sıfırla</h1>
+      <p style="margin:12px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.7;color:${P.secondary};">FireEye hesabın için bir şifre sıfırlama talebi aldık. Yeni şifreni belirlemek için aşağıdaki butona tıkla.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;"><tr>
+        <td align="left">
+          <a href="${safeLink}" target="_blank" class="fe-btn" style="display:inline-block;padding:15px 26px;background:${P.accent};color:#ffffff;font-family:${FONT};font-size:15px;font-weight:700;text-decoration:none;border-radius:12px;box-shadow:${P.buttonShadow};">Yeni Şifre Belirle &rarr;</a>
+        </td>
+      </tr></table>
+      <div style="margin-top:26px;padding:14px 16px;background:${P.linkBg};border:1px solid ${P.linkBorder};border-radius:12px;">
+        <div style="font-family:${FONT};font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${P.linkLabel};">Buton çalışmazsa bu bağlantıyı kullan</div>
+        <div style="margin-top:6px;font-family:${MONO};font-size:12.5px;line-height:1.6;color:${P.linkText};word-break:break-all;user-select:all;">${safeLink}</div>
+      </div>
+      <p style="margin:18px 0 0;font-family:${FONT};font-size:13px;line-height:1.6;color:${P.muted};">Bu bağlantı <strong style="color:${P.secondary};font-weight:700;">30 dakika</strong> geçerlidir ve <strong style="color:${P.secondary};font-weight:700;">tek kullanımlıktır</strong>.</p>
+      <div style="margin-top:18px;padding:13px 15px;background:${P.noteBg};border-left:3px solid ${P.noteBorder};border-radius:8px;font-family:${FONT};font-size:13px;line-height:1.6;color:${P.noteText};">Bu talebi sen yapmadıysan bu e-postayı güvenle yok sayabilirsin; şifren değişmeyecek.</div>
+    </td></tr>
+    <tr><td class="fe-pad" style="padding:20px 34px 24px;background:${P.footerBg};border-top:1px solid ${P.cardBorder};font-family:${FONT};">
+      <div style="font-size:12.5px;font-weight:700;color:${P.secondary};">TechnoStudios · FireEye</div>
+      <div style="margin-top:4px;font-size:11.5px;line-height:1.6;color:${P.footerText};">Bu e-posta hesabınla ilgili güvenlik bildirimi olarak otomatik gönderildi.<br>&copy; ${year} TechnoStudios. Tüm hakları saklıdır.</div>
+    </td></tr>
+  </table>
+</td></tr></table>
+</body>
+</html>`;
+}
+
 // --- Oturum token'ı: HMAC-SHA256 imzalı, kayıt gerektirmeyen hesap girişleri için ---
 async function signSession(payloadObj, secret) {
     const enc = new TextEncoder();
@@ -2650,6 +2776,8 @@ export default {
                 const body = await request.json().catch(() => ({}));
                 const email = (body.email || '').trim().toLowerCase();
                 const resetBaseUrl = (body.resetBaseUrl || '').trim();
+                const theme = body.theme === 'light' ? 'light' : 'dark';
+                const holiday = body.holiday === true || body.holiday === 'true' || body.holiday === 1;
                 if (!email) return json({ success: false, message: 'E-posta gerekli.' }, 400);
 
                 const rl = await checkRateLimit(env, 'forgot:' + clientIp(request), 5, 3600);
@@ -2679,18 +2807,7 @@ export default {
                     const resetLink = `${resetBaseUrl}${sep}reset_token=${encodeURIComponent(token)}`;
 
                     await sendEmail(env, email, 'FireEye — Şifre Sıfırlama',
-                        emailLayout({
-                            preheader: 'Şifreni sıfırlamak için bağlantın hazır — 30 dakika geçerli.',
-                            icon: '&#128273;',
-                            heading: 'Şifreni sıfırla',
-                            intro: 'FireEye hesabın için bir şifre sıfırlama talebi aldık. Yeni şifreni belirlemek için aşağıdaki butona tıkla.',
-                            buttonText: 'Yeni Şifre Belirle',
-                            buttonUrl: resetLink,
-                            copyLabel: 'Buton çalışmazsa bu bağlantıyı kopyala',
-                            copyValue: resetLink,
-                            chips: ['30 dakika geçerli', 'Tek kullanımlık'],
-                            note: 'Bu talebi sen yapmadıysan bu e-postayı güvenle yok sayabilirsin; şifren değişmeyecek.',
-                        }),
+                        passwordResetEmail({ resetLink, theme, holiday }),
                         `Merhaba,\n\nFireEye şifre sıfırlama bağlantın (30 dakika geçerli):\n${resetLink}\n\nBu talebi sen yapmadıysan bu e-postayı yok sayabilirsin.`);
                 }
 

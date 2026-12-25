@@ -734,7 +734,7 @@
             background: var(--accent-soft);
         }
     
-        /* Easter egg: açık temada header çizgisinde kar yığını + kartopu */
+        /* Easter egg: açık temada ve yılbaşı teması açıkken koyu temada header çizgisinde kar yığını + kartopu */
         .corp-header { position: relative; }
         #snow-pile-canvas {
             display: none;
@@ -747,7 +747,8 @@
             touch-action: manipulation;
             cursor: grab;
         }
-        body.light-mode #snow-pile-canvas { display: block; }
+        body.light-mode #snow-pile-canvas,
+        body.holiday #snow-pile-canvas { display: block; }
         #snow-pile-canvas.holding { cursor: grabbing; }
         #snow-pile-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
         #snow-tip {
@@ -770,8 +771,15 @@
             opacity: 0;
             transition: opacity 0.25s ease;
         }
-        body.light-mode #snow-tip { display: block; }
-        body.light-mode #snow-tip.show { opacity: 1; }
+        body:not(.light-mode) #snow-tip {
+            background: rgba(18, 22, 30, 0.92);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            color: #dbe7f5;
+        }
+        body.light-mode #snow-tip,
+        body.holiday #snow-tip { display: block; }
+        #snow-tip.show { opacity: 1; }
         #snowball-layer {
             display: none;
             position: fixed;
@@ -781,7 +789,8 @@
             pointer-events: none;
             z-index: 210;
         }
-        body.light-mode #snowball-layer { display: block; }
+        body.light-mode #snowball-layer,
+        body.holiday #snowball-layer { display: block; }
         #held-snowball {
             display: none;
             position: fixed;
@@ -1974,7 +1983,7 @@
             window.aiApplyLang();
         })();
     
-        // --- Easter egg: beyaz temada header çizgisindeki kar yığınından kartopu alıp atma ---
+        // --- Easter egg: açık temada ve yılbaşı teması açıkken koyu temada header çizgisindeki kar yığınından kartopu alıp atma ---
         (function () {
             const pileCanvas = document.getElementById('snow-pile-canvas');
             const layer = document.getElementById('snowball-layer');
@@ -2324,7 +2333,8 @@
                 try { localStorage.setItem(LEVEL_KEY, snowLevel.toFixed(3)); } catch (e) {}
             }
             function sync() {
-                if (document.body.classList.contains('light-mode')) start(); else stop();
+                const on = document.body.classList.contains('light-mode') || document.body.classList.contains('holiday');
+                if (on) start(); else stop();
             }
             window.snowEggSync = sync;
 

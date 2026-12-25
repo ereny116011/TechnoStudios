@@ -3201,10 +3201,12 @@
 
             try {
                 const resetBaseUrl = window.location.origin + window.location.pathname;
+                const theme = (localStorage.getItem('ts-theme') || localStorage.getItem('theme')) === 'light' ? 'light' : 'dark';
+                const holiday = document.body.classList.contains('holiday');
                 const res = await fetch(WORKER_BASE + '/forgot-password', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, resetBaseUrl })
+                    body: JSON.stringify({ email, resetBaseUrl, theme, holiday })
                 });
                 const data = await res.json().catch(() => ({}));
                 msg.style.color = 'var(--accent)';
