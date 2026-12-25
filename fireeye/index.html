@@ -1117,14 +1117,49 @@
             background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.004));
         }
         body.light .chart-wrap { background: linear-gradient(180deg, #ffffff, #faf9f6); }
+        .chart-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+        }
         .chart-legend {
             display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-            font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;
+            font-size: 0.78rem; color: var(--text-secondary);
         }
         .chart-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
         .dot-temp { background: #e2603f; }
         .dot-hum { background: #4aa3e2; }
         .dot-gas { background: #58c98a; }
+        .chart-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+        .chart-range {
+            display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+        }
+        .chart-range-btn {
+            border: 0; background: transparent; color: var(--text-secondary);
+            font: inherit; font-size: 0.72rem; padding: 6px 10px; cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .chart-range-btn + .chart-range-btn { border-left: 1px solid var(--line); }
+        .chart-range-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+        body.light .chart-range-btn:hover { background: #f3f1ed; }
+        .chart-range-btn.active { color: #ffffff; background: var(--accent); }
+        .chart-csv-btn { height: auto; padding: 6px 10px; font-size: 0.72rem; }
+        #sensorChart { width: 100%; height: 220px; display: block; }
+
+        .alarm-section-title {
+            font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;
+        }
+        .alarm-rule-desc { font-size: 0.8rem; line-height: 1.65; color: var(--text-secondary); margin-bottom: 12px; }
+        .alarm-toggle {
+            display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+            font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-bottom: 14px;
+        }
+        .alarm-toggle input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+        .alarm-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;
+        }
+        .alarm-grid .form-group { margin-bottom: 0; }
+        @media (max-width: 640px) { .alarm-grid { grid-template-columns: 1fr; } }
         .telemetry-toggle {
             display: inline-flex; align-items: center; gap: 8px;
             margin-top: 16px; padding: 0; border: 0; background: none;
@@ -1134,8 +1169,6 @@
         .telemetry-toggle:hover { color: var(--text-primary); }
         .telemetry-chev { transition: transform 0.15s ease; }
         .telemetry-toggle.open .telemetry-chev { transform: rotate(90deg); }
-        .chart-hint { margin-left: auto; font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted, var(--text-secondary)); }
-        #sensorChart { width: 100%; height: 220px; display: block; }
 
         .fe-toast {
             position: fixed; left: 50%; bottom: 28px; z-index: 300;
@@ -2063,11 +2096,20 @@
                     </div>
 
                     <div class="chart-wrap" id="chartWrap" style="display:none;">
-                        <div class="chart-legend">
-                            <span><i class="dot dot-temp"></i><span data-i18n="temperature">Sıcaklık</span> (&deg;C)</span>
-                            <span><i class="dot dot-hum"></i><span data-i18n="humidity">Nem</span> (%)</span>
-                            <span><i class="dot dot-gas"></i><span data-i18n="gasLevel">Gaz (ADC)</span></span>
-                            <span class="chart-hint" data-i18n="chartHint">Son 24 saat</span>
+                        <div class="chart-toolbar">
+                            <div class="chart-legend">
+                                <span><i class="dot dot-temp"></i><span data-i18n="temperature">Sıcaklık</span> (&deg;C)</span>
+                                <span><i class="dot dot-hum"></i><span data-i18n="humidity">Nem</span> (%)</span>
+                                <span><i class="dot dot-gas"></i><span data-i18n="gasLevel">Gaz (ADC)</span></span>
+                            </div>
+                            <div class="chart-tools">
+                                <div class="chart-range" role="group" data-i18n-aria="chartRangeAria">
+                                    <button type="button" class="chart-range-btn" data-range="1" aria-pressed="false" onclick="setChartRange(1)" data-i18n="range1h">1 saat</button>
+                                    <button type="button" class="chart-range-btn active" data-range="24" aria-pressed="true" onclick="setChartRange(24)" data-i18n="range24h">24 saat</button>
+                                    <button type="button" class="chart-range-btn" data-range="168" aria-pressed="false" onclick="setChartRange(168)" data-i18n="range7d">7 gün</button>
+                                </div>
+                                <button type="button" class="util-btn chart-csv-btn" onclick="exportChartCsv()" data-i18n="exportCsv">CSV İndir</button>
+                            </div>
                         </div>
                         <canvas id="sensorChart"></canvas>
                     </div>
@@ -2090,6 +2132,31 @@
                             <button type="button" class="util-btn" onclick="setGasThreshold()" data-i18n="sendThreshold">Eşiği Gönder</button>
                         </div>
                         <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;" data-i18n="commandNote">Komutlar 3 saniye içinde cihaza ulaşır. Cihaz çevrimdışıysa bağlandığında alır.</p>
+                    </div>
+
+                    <div id="alarmRuleBox" style="display: none; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px;">
+                        <p class="alarm-section-title" data-i18n="alarmRulesTitle">E-posta Alarm Kuralları</p>
+                        <p class="alarm-rule-desc" data-i18n="alarmRulesDesc">Bir değer eşiğe ulaştığında cihaz sahibine e-posta gönderilir. Boş bırakılan eşik kapalıdır.</p>
+                        <label class="alarm-toggle">
+                            <input type="checkbox" id="alarmEnabledInput">
+                            <span data-i18n="alarmEnabledLabel">E-posta alarmlarını etkinleştir</span>
+                        </label>
+                        <div class="alarm-grid">
+                            <div class="form-group">
+                                <label data-i18n="alarmTempLabel">Sıcaklık sınırı (°C)</label>
+                                <input type="number" id="alarmTempMax" class="form-control" step="0.1" min="-40" max="150" placeholder="45">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="alarmHumLabel">Nem sınırı (%)</label>
+                                <input type="number" id="alarmHumMax" class="form-control" step="1" min="0" max="100" placeholder="80">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="alarmGasLabel">Gaz sınırı (ADC)</label>
+                                <input type="number" id="alarmGasMax" class="form-control" step="1" min="0" max="4095" placeholder="2000">
+                            </div>
+                        </div>
+                        <button type="button" class="main-cta" style="margin-top: 4px;" onclick="saveAlarmRule()" data-i18n="saveAlarmRule">Alarm Kurallarını Kaydet</button>
+                        <p id="alarmRuleMsg" class="alarm-rule-desc" style="display: none; margin-top: 10px;"></p>
                     </div>
 
                     <!-- Güvenlik: İki Adımlı Doğrulama -->
@@ -3511,16 +3578,33 @@
         // --- Cihazım: canlı sensör grafiği (kütüphanesiz, hafif canvas) ---
         const sensorSeries = { sicaklik: [], nem: [], gaz: [] };
         const CHART_MAX = 60;
+        const CHART_RANGES = [1, 24, 168];
+        let chartRangeHours = 24;
+        let lastHistoryPoints = [];
         let chartHoverX = null;
 
         function pushSensorPoint(sicaklik, nem, gaz) {
             const t = Date.now();
-            if (typeof sicaklik === 'number' && isFinite(sicaklik)) sensorSeries.sicaklik.push({ t, v: sicaklik });
-            if (typeof nem === 'number' && isFinite(nem)) sensorSeries.nem.push({ t, v: nem });
-            if (typeof gaz === 'number' && isFinite(gaz)) sensorSeries.gaz.push({ t, v: gaz });
-            Object.keys(sensorSeries).forEach(k => {
-                if (sensorSeries[k].length > CHART_MAX) sensorSeries[k].shift();
-            });
+            const fromHistory = lastHistoryPoints.length > 0;
+            const bucketMs = chartRangeHours > 24 ? 3600000 : 60000;
+            const maxPoints = fromHistory ? (chartRangeHours > 24 ? 220 : (chartRangeHours > 1 ? 1600 : 120)) : CHART_MAX;
+            const add = (key, v) => {
+                if (typeof v !== 'number' || !isFinite(v)) return;
+                const arr = sensorSeries[key];
+                if (fromHistory && arr.length) {
+                    // Sunucu geçmişi yüklüyken canlı veriyi aynı zaman kovasına yaz;
+                    // böylece geçmiş noktalar 60 noktalık canlı tamponla silinmez.
+                    const last = arr[arr.length - 1];
+                    if (t - last.t < bucketMs) { last.t = t; last.v = v; return; }
+                    arr.push({ t, v });
+                } else {
+                    arr.push({ t, v });
+                }
+                while (arr.length > maxPoints) arr.shift();
+            };
+            add('sicaklik', sicaklik);
+            add('nem', nem);
+            add('gaz', gaz);
         }
 
         function toggleTelemetry() {
@@ -3966,9 +4050,12 @@
         function resetLiveData() {
             Object.keys(deviceLive).forEach(k => { deviceLive[k] = null; });
             Object.keys(sensorSeries).forEach(k => { sensorSeries[k].length = 0; });
+            lastHistoryPoints = [];
             chartHoverX = null;
             lastLiveSig = '';
             alarmToastShown = false;
+            const cw = document.getElementById('chartWrap');
+            if (cw) cw.style.display = 'none';
             drawSensorChart();
         }
 
@@ -4169,16 +4256,18 @@
             }
         }
 
-        // Son 24 saatin saatlik ortalamalarını grafiğe yükler.
+        // Seçilen zaman aralığının (1 saat / 24 saat / 7 gün) özet grafiğini yükler.
         async function loadDeviceHistory() {
             if (!currentDevice) return;
             const key = currentDevice.deviceKey;
+            const hours = chartRangeHours;
             try {
-                const res = await apiFetch('/device/history?device_key=' + encodeURIComponent(key) + '&hours=24');
+                const res = await apiFetch('/device/history?device_key=' + encodeURIComponent(key) + '&hours=' + hours);
                 if (!res.ok) return;
                 const data = await res.json().catch(() => ({}));
-                if (!currentDevice || currentDevice.deviceKey !== key || !Array.isArray(data.points)) return;
+                if (!currentDevice || currentDevice.deviceKey !== key || hours !== chartRangeHours || !Array.isArray(data.points)) return;
 
+                lastHistoryPoints = data.points;
                 Object.keys(sensorSeries).forEach(k => { sensorSeries[k].length = 0; });
                 data.points.forEach(p => {
                     const d = parseServerTime(p.t);
@@ -4190,9 +4279,148 @@
                 });
                 const wrap = document.getElementById('chartWrap');
                 const hasPoints = sensorSeries.sicaklik.length || sensorSeries.nem.length || sensorSeries.gaz.length;
-                if (wrap && hasPoints) wrap.style.display = 'block';
+                if (wrap) wrap.style.display = hasPoints ? 'block' : 'none';
                 drawSensorChart();
             } catch (e) {}
+        }
+
+        function setChartRange(hours) {
+            hours = Number(hours);
+            if (CHART_RANGES.indexOf(hours) === -1) return;
+            chartRangeHours = hours;
+            document.querySelectorAll('.chart-range-btn').forEach(btn => {
+                const active = Number(btn.getAttribute('data-range')) === hours;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            loadDeviceHistory();
+        }
+
+        function csvField(v) {
+            const s = v == null ? '' : String(v);
+            return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        function exportChartCsv() {
+            if (!currentDevice) { showToast(feText('csvEmpty'), 'err'); return; }
+            if (!Array.isArray(lastHistoryPoints) || !lastHistoryPoints.length) {
+                showToast(feText('csvEmpty'), 'err');
+                return;
+            }
+            const rows = [['zaman', 'sicaklik_c', 'nem_yuzde', 'gaz_adc', 'esik_adc', 'alarm']];
+            lastHistoryPoints.forEach(p => {
+                const d = parseServerTime(p.t);
+                rows.push([
+                    d ? d.toISOString() : (p.t || ''),
+                    p.sicaklik == null ? '' : p.sicaklik,
+                    p.nem == null ? '' : p.nem,
+                    p.gaz == null ? '' : p.gaz,
+                    p.esik == null ? '' : p.esik,
+                    p.alarm ? '1' : '0',
+                ]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.map(csvField).join(';')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const rawName = String(currentDevice.name || currentDevice.deviceKey || 'fireeye');
+            const safeName = rawName.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'fireeye';
+            a.href = url;
+            a.download = 'fireeye-' + safeName + '-' + chartRangeHours + 'h.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(feText('csvDownloaded'), 'ok');
+        }
+
+        function showAlarmRuleMsg(text, kind) {
+            const el = document.getElementById('alarmRuleMsg');
+            if (!el) return;
+            el.textContent = text || '';
+            el.style.color = kind === 'ok' ? 'var(--accent)' : 'var(--danger)';
+            el.style.display = text ? 'block' : 'none';
+        }
+
+        async function loadAlarmRule() {
+            const box = document.getElementById('alarmRuleBox');
+            if (!box) return;
+            if (!currentDevice) { box.style.display = 'none'; return; }
+            const key = currentDevice.deviceKey;
+            box.style.display = 'block';
+            showAlarmRuleMsg('', 'ok');
+            try {
+                const res = await apiFetch('/device/alarm-rules?device_key=' + encodeURIComponent(key));
+                if (!currentDevice || currentDevice.deviceKey !== key) return;
+                if (res.status === 401) { handleSessionExpired(); return; }
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    showAlarmRuleMsg(feText('alarmRuleLoadFailed'), 'err');
+                    return;
+                }
+                const rule = data.rule || {};
+                const enabledEl = document.getElementById('alarmEnabledInput');
+                const tempEl = document.getElementById('alarmTempMax');
+                const humEl = document.getElementById('alarmHumMax');
+                const gasEl = document.getElementById('alarmGasMax');
+                if (enabledEl) enabledEl.checked = !!rule.enabled;
+                if (tempEl) tempEl.value = rule.tempMax == null ? '' : rule.tempMax;
+                if (humEl) humEl.value = rule.humMax == null ? '' : rule.humMax;
+                if (gasEl) gasEl.value = rule.gasMax == null ? '' : rule.gasMax;
+            } catch (e) {
+                showAlarmRuleMsg(feText('alarmRuleLoadFailed'), 'err');
+            }
+        }
+
+        async function saveAlarmRule() {
+            if (!currentDevice) return;
+            const key = currentDevice.deviceKey;
+            const enabledEl = document.getElementById('alarmEnabledInput');
+            const tempEl = document.getElementById('alarmTempMax');
+            const humEl = document.getElementById('alarmHumMax');
+            const gasEl = document.getElementById('alarmGasMax');
+            const enabled = !!(enabledEl && enabledEl.checked);
+            const rawTemp = tempEl ? tempEl.value.trim() : '';
+            const rawHum = humEl ? humEl.value.trim() : '';
+            const rawGas = gasEl ? gasEl.value.trim() : '';
+            if (enabled && !rawTemp && !rawHum && !rawGas) {
+                showAlarmRuleMsg(feText('alarmLimitError'), 'err');
+                return;
+            }
+            const tempNum = rawTemp === '' ? null : Number(rawTemp.replace(',', '.'));
+            const humNum = rawHum === '' ? null : Number(rawHum.replace(',', '.'));
+            const gasNum = rawGas === '' ? null : Number(rawGas);
+            const invalid = (tempNum != null && (!isFinite(tempNum) || tempNum < -40 || tempNum > 150))
+                || (humNum != null && (!isFinite(humNum) || humNum < 0 || humNum > 100))
+                || (gasNum != null && (!isFinite(gasNum) || !Number.isInteger(gasNum) || gasNum < 0 || gasNum > 4095));
+            if (invalid) { showAlarmRuleMsg(feText('alarmLimitError'), 'err'); return; }
+            try {
+                const res = await apiFetch('/device/alarm-rules', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        device_key: key,
+                        enabled,
+                        tempMax: tempNum,
+                        humMax: humNum,
+                        gasMax: gasNum,
+                    }),
+                });
+                if (res.status === 401) { handleSessionExpired(); return; }
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    showAlarmRuleMsg(feApiMsg(data, 'alarmRuleSaveFailed'), 'err');
+                    return;
+                }
+                if (!currentDevice || currentDevice.deviceKey !== key) return;
+                const rule = data.rule || {};
+                if (enabledEl) enabledEl.checked = !!rule.enabled;
+                if (tempEl) tempEl.value = rule.tempMax == null ? '' : rule.tempMax;
+                if (humEl) humEl.value = rule.humMax == null ? '' : rule.humMax;
+                if (gasEl) gasEl.value = rule.gasMax == null ? '' : rule.gasMax;
+                showAlarmRuleMsg(feText('alarmRuleSaved'), 'ok');
+            } catch (e) {
+                showAlarmRuleMsg(feText('alarmRuleSaveFailed'), 'err');
+            }
         }
 
         function startDeviceReading(device) {
@@ -4209,6 +4437,8 @@
                 if (statusEl) statusEl.textContent = feText('noDevice');
                 if (muteBtn) muteBtn.style.display = 'none';
                 if (controls) controls.style.display = 'none';
+                const alarmBox = document.getElementById('alarmRuleBox');
+                if (alarmBox) alarmBox.style.display = 'none';
                 const select = document.getElementById('deviceSelect');
                 if (select && !userDevices.length) select.value = '';
                 return;
@@ -4230,6 +4460,7 @@
 
             pollDeviceLatest();
             loadDeviceHistory();
+            loadAlarmRule();
             devicePollTimer = setInterval(pollDeviceLatest, 3000);
             countdownTimer = setInterval(tickCountdownText, 1000);
         }
@@ -5241,6 +5472,15 @@
                 deviceStatusTitle: 'FireEye Cihaz Durumu (Canlı)',
                 temperature: 'Sıcaklık', humidity: 'Nem', state: 'Durum',
                 chartHint: 'Son 24 saat', muteAlarm: 'Alarmı Sustur', telemetryTitle: 'Telemetri',
+                range1h: '1 saat', range24h: '24 saat', range7d: '7 gün', chartRangeAria: 'Grafik zaman aralığı',
+                exportCsv: 'CSV İndir', csvEmpty: 'Dışa aktarılacak grafik verisi yok.', csvDownloaded: 'CSV dosyası indirildi.',
+                alarmRulesTitle: 'E-posta Alarm Kuralları',
+                alarmRulesDesc: 'Bir değer eşiğe ulaştığında cihaz sahibine e-posta gönderilir. Boş bırakılan eşik kapalıdır.',
+                alarmEnabledLabel: 'E-posta alarmlarını etkinleştir',
+                alarmTempLabel: 'Sıcaklık sınırı (°C)', alarmHumLabel: 'Nem sınırı (%)', alarmGasLabel: 'Gaz sınırı (ADC)',
+                saveAlarmRule: 'Alarm Kurallarını Kaydet', alarmRuleSaved: 'Alarm kuralları kaydedildi.',
+                alarmRuleSaveFailed: 'Alarm kuralları kaydedilemedi.', alarmRuleLoadFailed: 'Alarm kuralları yüklenemedi.',
+                alarmLimitError: 'Geçersiz veya eksik eşik değeri girdin.',
 
                 downloadTitle: 'FireEye Android Uygulaması',
                 downloadSub: 'Android 7.0 ve üzeri cihazlarda çalışır.',
@@ -5571,6 +5811,15 @@
                 deviceStatusTitle: 'FireEye Device Status (Live)',
                 temperature: 'Temperature', humidity: 'Humidity', state: 'Status',
                 chartHint: 'Last 24 hours', muteAlarm: 'Mute Alarm', telemetryTitle: 'Telemetry',
+                range1h: '1 hour', range24h: '24 hours', range7d: '7 days', chartRangeAria: 'Chart time range',
+                exportCsv: 'Export CSV', csvEmpty: 'No chart data to export.', csvDownloaded: 'CSV file downloaded.',
+                alarmRulesTitle: 'Email Alarm Rules',
+                alarmRulesDesc: 'When a value reaches its threshold, an email is sent to the device owner. Leave a threshold empty to disable it.',
+                alarmEnabledLabel: 'Enable email alarms',
+                alarmTempLabel: 'Temperature limit (°C)', alarmHumLabel: 'Humidity limit (%)', alarmGasLabel: 'Gas limit (ADC)',
+                saveAlarmRule: 'Save Alarm Rules', alarmRuleSaved: 'Alarm rules saved.',
+                alarmRuleSaveFailed: 'Could not save alarm rules.', alarmRuleLoadFailed: 'Could not load alarm rules.',
+                alarmLimitError: 'Enter valid threshold values.',
 
                 downloadTitle: 'FireEye for Android',
                 downloadSub: 'Runs on Android 7.0 and later.',
@@ -5915,6 +6164,15 @@
                 humidity: "Humedad",
                 state: "Estado",
                 chartHint: "Últimas 24 horas",
+                range1h: "1 hora", range24h: "24 horas", range7d: "7 días", chartRangeAria: "Rango de tiempo del gráfico",
+                exportCsv: "Exportar CSV", csvEmpty: "No hay datos del gráfico para exportar.", csvDownloaded: "Archivo CSV descargado.",
+                alarmRulesTitle: "Reglas de alarma por correo",
+                alarmRulesDesc: "Cuando un valor alcanza su umbral, se envía un correo al propietario del dispositivo. Deja un umbral vacío para desactivarlo.",
+                alarmEnabledLabel: "Activar alarmas por correo",
+                alarmTempLabel: "Límite de temperatura (°C)", alarmHumLabel: "Límite de humedad (%)", alarmGasLabel: "Límite de gas (ADC)",
+                saveAlarmRule: "Guardar reglas de alarma", alarmRuleSaved: "Reglas de alarma guardadas.",
+                alarmRuleSaveFailed: "No se pudieron guardar las reglas de alarma.", alarmRuleLoadFailed: "No se pudieron cargar las reglas de alarma.",
+                alarmLimitError: "Introduce valores de umbral válidos.",
                 muteAlarm: "Silenciar alarma",
                 telemetryTitle: "Telemetría",
                 downloadTitle: "FireEye para Android",

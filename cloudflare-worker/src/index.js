@@ -37,6 +37,21 @@ function trDate() {
     return `${d.getDate()} ${aylar[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+// Alarm e-postalarinda kullanilan tarih/saat (Turkiye saati, UTC+3).
+function trDateTime(date = new Date()) {
+    try {
+        return date.toLocaleString('tr-TR', {
+            timeZone: 'Europe/Istanbul',
+            day: 'numeric', month: 'long', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+    } catch (e) {
+        const d = new Date(date.getTime() + 3 * 3600 * 1000);
+        return d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
+            String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+    }
+}
+
 function isAdmin(request, env) {
     // Yönetici erişimi yalnızca ADMIN_USER / ADMIN_PASS ikilisiyle (HTTP Basic) doğrulanır.
     // "Yönetici Girişi" ekranı ve tüm admin uçları aynı Basic başlığını kullanır.
@@ -212,6 +227,133 @@ function publicDevice(row) {
         lastSeenAt: row.last_seen_at || null,
         createdAt: row.created_at,
     };
+}
+
+// --- E-posta alarm kurallari ---
+// Tablo ilk kullanimda kendiliginden kurulur; migration calistirilmamis olsa da calisir.
+let alarmTableReady = false;
+async function ensureAlarmTable(env) {
+    if (alarmTableReady) return;
+    try {
+        await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS device_alarm_rules (
+                device_key TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL DEFAULT 0,
+                enabled INTEGER NOT NULL DEFAULT 1,
+                temp_max REAL,
+                hum_max REAL,
+                gas_max INTEGER,
+                cooldown_min INTEGER NOT NULL DEFAULT 30,
+                last_notified_at TEXT,
+                last_alert_kind TEXT,
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )`
+        ).run();
+        await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_alarm_rules_user ON device_alarm_rules(user_id)').run();
+        try {
+            await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_history_time ON device_reading_history(created_at)').run();
+        } catch (e) {}
+        alarmTableReady = true;
+    } catch (e) {
+        console.error('Alarm tablosu hatasi:', e && e.message);
+    }
+}
+
+function publicAlarmRule(row) {
+    const r = row || null;
+    return {
+        enabled: r ? Number(r.enabled) === 1 : false,
+        tempMax: r ? (r.temp_max == null ? null : Number(r.temp_max)) : 45,
+        humMax: r ? (r.hum_max == null ? null : Number(r.hum_max)) : 80,
+        gasMax: r ? (r.gas_max == null ? null : Number(r.gas_max)) : 2000,
+        cooldownMin: r ? Math.max(5, Math.min(1440, Number(r.cooldown_min) || 30)) : 30,
+        lastNotifiedAt: r ? (r.last_notified_at || null) : null,
+    };
+}
+
+// Bos birakilan esik = kapali (null). Doluysa aralik kontrolu yapilir.
+function parseAlarmLimit(value, min, max, integer) {
+    if (value === null || value === undefined || String(value).trim() === '') return { ok: true, value: null };
+    const n = Number(String(value).trim().replace(',', '.'));
+    if (!isFinite(n) || n < min || n > max || (integer && !Number.isInteger(n))) return { ok: false };
+    return { ok: true, value: n };
+}
+
+// Yeni telemetri geldiginde cihazin alarm kuralini degerlendirir; esik asildiysa
+// (ve bekleme suresi gectiyse) kullaniciya e-posta gonderir. Hata akisi bozmaz.
+async function maybeSendDeviceAlarm(env, device, t) {
+    try {
+        if (!device || !(Number(device.user_id) > 0) || !t) return;
+        await ensureAlarmTable(env);
+        const rule = await env.DB.prepare(
+            'SELECT * FROM device_alarm_rules WHERE device_key = ? AND enabled = 1'
+        ).bind(device.device_key).first();
+        if (!rule) return;
+
+        const exceeded = [];
+        if (rule.gas_max != null && t.gaz != null && t.gaz >= Number(rule.gas_max)) {
+            exceeded.push({ kind: 'gaz', title: 'Gaz seviyesi', value: String(t.gaz) + ' ADC', limit: String(rule.gas_max) + ' ADC' });
+        }
+        if (rule.temp_max != null && t.sicaklik != null && t.sicaklik >= Number(rule.temp_max)) {
+            exceeded.push({ kind: 'sicaklik', title: 'Sıcaklık', value: Number(t.sicaklik).toFixed(1) + ' °C', limit: Number(rule.temp_max).toFixed(1) + ' °C' });
+        }
+        if (rule.hum_max != null && t.nem != null && t.nem >= Number(rule.hum_max)) {
+            exceeded.push({ kind: 'nem', title: 'Nem', value: Number(t.nem).toFixed(0) + '%', limit: Number(rule.hum_max).toFixed(0) + '%' });
+        }
+        if (!exceeded.length) {
+            // Deger normale donunce alarmi yeniden kur; bir sonraki asim hemen bildirilsin.
+            if (rule.last_notified_at || rule.last_alert_kind) {
+                await env.DB.prepare(
+                    'UPDATE device_alarm_rules SET last_notified_at = NULL, last_alert_kind = NULL WHERE device_key = ?'
+                ).bind(device.device_key).run();
+            }
+            return;
+        }
+
+        const cooldownMin = Math.max(5, Math.min(1440, Number(rule.cooldown_min) || 30));
+        // Ayni anda gelen birden fazla raporun mükerrer e-posta gondermesini engelle.
+        const claim = await env.DB.prepare(
+            'UPDATE device_alarm_rules SET last_notified_at = datetime("now"), last_alert_kind = ? ' +
+            'WHERE device_key = ? AND enabled = 1 ' +
+            'AND (last_notified_at IS NULL OR last_notified_at <= datetime("now", ?))'
+        ).bind(exceeded.map(e => e.kind).join(','), device.device_key, '-' + cooldownMin + ' minutes').run();
+        if (!claim.meta || !claim.meta.changes) return;
+
+        const user = await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(device.user_id).first();
+        if (!user || !user.email) return;
+
+        const deviceName = String(device.name || 'FireEye Cihazı').replace(/[\r\n]+/g, ' ').trim() || 'FireEye Cihazı';
+        const timeText = trDateTime();
+        const heading = exceeded.length === 1
+            ? 'Alarm: ' + exceeded[0].title + ' eşiği aşıldı'
+            : 'Alarm: Birden fazla eşik aşıldı';
+        const steps = exceeded.map(e => ({
+            title: e.title,
+            text: 'Ölçüm: ' + e.value + ' • Eşik: ' + e.limit,
+        }));
+        steps.push({ title: 'Cihaz', text: deviceName + ' • ' + timeText });
+
+        await sendEmail(
+            env,
+            user.email,
+            'FireEye alarmı — ' + deviceName,
+            emailLayout({
+                preheader: deviceName + ' cihazında ' + exceeded.map(e => e.title.toLowerCase()).join(', ') + ' eşiği aşıldı.',
+                icon: '&#9888;&#65039;',
+                heading,
+                intro: deviceName + ' cihazından gelen son ölçüm, belirlediğin alarm eşiğini aştı.',
+                steps,
+                buttonText: 'Panele Git',
+                buttonUrl: siteBaseUrl(env) + '/fireeye/',
+                chips: ['E-posta alarmı'],
+                note: 'Aynı uyarı en fazla ' + cooldownMin + ' dakikada bir e-posta ile gönderilir.',
+                signature: 'FireEye İzleme',
+            }),
+            deviceName + ' cihazında alarm: ' + exceeded.map(e => e.title).join(', ') + ' (' + timeText + ')'
+        );
+    } catch (e) {
+        console.error('Alarm degerlendirme hatasi:', e && e.message);
+    }
 }
 
 async function listDevices(env, userId) {
@@ -1752,7 +1894,7 @@ function fireEyeAiPrompt(lang) {
 }
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
 
         if (request.method === 'OPTIONS') {
@@ -2790,7 +2932,9 @@ export default {
                         stmts.push(env.DB.prepare('DELETE FROM device_commands WHERE device_key = ?').bind(key));
                         stmts.push(env.DB.prepare('DELETE FROM device_reading_history WHERE device_key = ?').bind(key));
                         stmts.push(env.DB.prepare('DELETE FROM device_timer WHERE device_key = ?').bind(key));
+                        stmts.push(env.DB.prepare('DELETE FROM device_alarm_rules WHERE device_key = ?').bind(key));
                     });
+                    await ensureAlarmTable(env);
                     // Hesap silinince fiziksel kartlar da sahipsiz kalir (saat ekraninda takilmaz).
                     stmts.push(env.DB.prepare(
                         'UPDATE devices SET user_id = 0, name = ?, pair_attempts = 0, pair_locked_until = 0 WHERE user_id = ?'
@@ -3093,11 +3237,13 @@ export default {
                     // 404/401 alıp eski saat ekranında takılı kalıyordu. Sahipsiz kalınca
                     // kart bir sonraki sorguda claimed=false görür ve LCD'de eslestirme
                     // (cihaz sifresi) ekranina gecer; baska bir hesap yeniden sahiplenebilir.
+                    await ensureAlarmTable(env);
                     await env.DB.batch([
                         env.DB.prepare('DELETE FROM device_readings WHERE device_key = ?').bind(device.device_key),
                         env.DB.prepare('DELETE FROM device_commands WHERE device_key = ?').bind(device.device_key),
                         env.DB.prepare('DELETE FROM device_reading_history WHERE device_key = ?').bind(device.device_key),
                         env.DB.prepare('DELETE FROM device_timer WHERE device_key = ?').bind(device.device_key),
+                        env.DB.prepare('DELETE FROM device_alarm_rules WHERE device_key = ?').bind(device.device_key),
                         env.DB.prepare(
                             'UPDATE devices SET user_id = 0, name = ?, pair_attempts = 0, pair_locked_until = 0 WHERE id = ?'
                         ).bind('FireEye Cihazı', id),
@@ -3167,6 +3313,62 @@ export default {
                 return json({ success: true });
             }
 
+            // --- /device/alarm-rules --- (panel: cihaz basina e-posta alarm esikleri)
+            if (url.pathname === '/device/alarm-rules' && request.method === 'GET') {
+                const session = await getSessionUser(request, env);
+                const deviceKey = (url.searchParams.get('device_key') || '').trim();
+                if (!deviceKey) return json({ error: 'device_key gerekli.' }, 400);
+                const device = await ownedDevice(env, session, deviceKey);
+                if (!device) return json({ error: 'Yetkisiz.' }, 401);
+
+                await ensureAlarmTable(env);
+                const row = await env.DB.prepare('SELECT * FROM device_alarm_rules WHERE device_key = ?').bind(deviceKey).first();
+                return json({ success: true, deviceKey, exists: !!row, rule: publicAlarmRule(row) });
+            }
+
+            if (url.pathname === '/device/alarm-rules' && (request.method === 'POST' || request.method === 'PUT')) {
+                const session = await getSessionUser(request, env);
+                const body = await request.json().catch(() => ({}));
+                const deviceKey = (body.device_key || body.deviceKey || '').trim();
+                if (!deviceKey) return json({ success: false, message: 'device_key gerekli.' }, 400);
+                const device = await ownedDevice(env, session, deviceKey);
+                if (!device) return json({ success: false, message: 'Yetkisiz.' }, 401);
+
+                const enabled = body.enabled === true || body.enabled === 1 || body.enabled === '1' || body.enabled === 'true';
+                const temp = parseAlarmLimit(body.tempMax, -40, 150, false);
+                const hum = parseAlarmLimit(body.humMax, 0, 100, false);
+                const gas = parseAlarmLimit(body.gasMax, 0, 4095, true);
+                if (!temp.ok) return json({ success: false, message: 'Sıcaklık sınırı -40 ile 150 °C arasında olmalı.' }, 400);
+                if (!hum.ok) return json({ success: false, message: 'Nem sınırı 0 ile 100 arasında olmalı.' }, 400);
+                if (!gas.ok) return json({ success: false, message: 'Gaz sınırı 0 ile 4095 arasında tam sayı olmalı.' }, 400);
+                if (enabled && temp.value == null && hum.value == null && gas.value == null) {
+                    return json({ success: false, message: 'En az bir alarm eşiği girin.' }, 400);
+                }
+
+                await ensureAlarmTable(env);
+                await env.DB.prepare(
+                    'INSERT INTO device_alarm_rules (device_key, user_id, enabled, temp_max, hum_max, gas_max, cooldown_min, updated_at) ' +
+                    'VALUES (?, ?, ?, ?, ?, ?, 30, datetime("now")) ' +
+                    'ON CONFLICT(device_key) DO UPDATE SET ' +
+                    'user_id = excluded.user_id, enabled = excluded.enabled, temp_max = excluded.temp_max, ' +
+                    'hum_max = excluded.hum_max, gas_max = excluded.gas_max, last_notified_at = NULL, ' +
+                    'last_alert_kind = NULL, updated_at = excluded.updated_at'
+                ).bind(deviceKey, Number(device.user_id) || 0, enabled ? 1 : 0, temp.value, hum.value, gas.value).run();
+
+                return json({
+                    success: true,
+                    deviceKey,
+                    rule: {
+                        enabled,
+                        tempMax: temp.value,
+                        humMax: hum.value,
+                        gasMax: gas.value,
+                        cooldownMin: 30,
+                        lastNotifiedAt: null,
+                    },
+                });
+            }
+
             // --- /device/latest --- (panel: cihazın son okuması + çevrimiçi durumu)
             if (url.pathname === '/device/latest' && request.method === 'GET') {
                 const session = await getSessionUser(request, env);
@@ -3191,7 +3393,7 @@ export default {
                 });
             }
 
-            // --- /device/history --- (panel: son 24 saatin özetlenmiş grafiği)
+            // --- /device/history --- (panel: seçilen aralığın özetlenmiş grafiği; 1 saat / 24 saat / 7 gün)
             if (url.pathname === '/device/history' && request.method === 'GET') {
                 const session = await getSessionUser(request, env);
                 const deviceKey = (url.searchParams.get('device_key') || '').trim();
@@ -3200,9 +3402,14 @@ export default {
                 const device = await ownedDevice(env, session, deviceKey);
                 if (!device) return json({ error: 'Yetkisiz.' }, 401);
 
-                const hours = Math.max(1, Math.min(24, Number(url.searchParams.get('hours')) || 24));
+                const requestedHours = Number(url.searchParams.get('hours')) || 24;
+                const hours = Math.max(1, Math.min(168, requestedHours));
+                // 24 saate kadar dakikalik, 7 gune kadar saatlik kovalar (en fazla 1440 nokta).
+                const bucketExpr = hours > 24
+                    ? "strftime('%Y-%m-%dT%H:00:00Z', created_at)"
+                    : "strftime('%Y-%m-%dT%H:%M:00Z', created_at)";
                 const { results } = await env.DB.prepare(
-                    "SELECT strftime('%Y-%m-%dT%H:%M:00Z', created_at) AS bucket, " +
+                    'SELECT ' + bucketExpr + ' AS bucket, ' +
                     'AVG(sicaklik) AS sicaklik, AVG(nem) AS nem, MAX(gaz) AS gaz, MAX(esik) AS esik, ' +
                     "SUM(CASE WHEN durum LIKE '%ALARM%' THEN 1 ELSE 0 END) AS alarms " +
                     'FROM device_reading_history WHERE device_key = ? AND created_at >= datetime("now", ?) ' +
@@ -3265,9 +3472,16 @@ export default {
                 }
                 await env.DB.batch(statements);
 
-                // Yaklaşık her 50 okumada bir 24 saatten eski kayıtları temizle.
+                // Telemetri geldiyse e-posta alarm kurallarini degerlendir (rapor yanitini bekletmeden).
+                if (isTelemetry) {
+                    const alarmTask = maybeSendDeviceAlarm(env, device, t);
+                    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(alarmTask);
+                    else await alarmTask;
+                }
+
+                // Yaklaşık her 50 okumada bir 8 günden eski kayıtları temizle (7 günlük grafik + pay).
                 if (Math.random() < 0.02) {
-                    await env.DB.prepare('DELETE FROM device_reading_history WHERE created_at < datetime("now", "-25 hours")').run();
+                    await env.DB.prepare('DELETE FROM device_reading_history WHERE created_at < datetime("now", "-8 days")').run();
                 }
 
                 return json({
