@@ -2628,8 +2628,12 @@ export default {
                         stmts.push(env.DB.prepare('DELETE FROM device_readings WHERE device_key = ?').bind(key));
                         stmts.push(env.DB.prepare('DELETE FROM device_commands WHERE device_key = ?').bind(key));
                         stmts.push(env.DB.prepare('DELETE FROM device_reading_history WHERE device_key = ?').bind(key));
+                        stmts.push(env.DB.prepare('DELETE FROM device_timer WHERE device_key = ?').bind(key));
                     });
-                    stmts.push(env.DB.prepare('DELETE FROM devices WHERE user_id = ?').bind(id));
+                    // Hesap silinince fiziksel kartlar da sahipsiz kalir (saat ekraninda takilmaz).
+                    stmts.push(env.DB.prepare(
+                        'UPDATE devices SET user_id = 0, name = ?, pair_attempts = 0, pair_locked_until = 0 WHERE user_id = ?'
+                    ).bind('FireEye Cihazı', id));
                     await ensure2faTable(env);
                     await ensureEmailCodesTable(env);
                     stmts.push(env.DB.prepare('DELETE FROM user_2fa WHERE user_id = ?').bind(id));
@@ -2933,13 +2937,20 @@ export default {
                         : await env.DB.prepare('SELECT * FROM devices WHERE id = ? AND user_id = ?').bind(id, session.uid).first();
                     if (!device) return json({ success: false, message: 'Cihaz bulunamadı.' }, 404);
 
+                    // Cihazı hesaptan "silmek" = sahipsiz bırakmak. Satır silinirse kart
+                    // 404/401 alıp eski saat ekranında takılı kalıyordu. Sahipsiz kalınca
+                    // kart bir sonraki sorguda claimed=false görür ve LCD'de eslestirme
+                    // (cihaz sifresi) ekranina gecer; baska bir hesap yeniden sahiplenebilir.
                     await env.DB.batch([
                         env.DB.prepare('DELETE FROM device_readings WHERE device_key = ?').bind(device.device_key),
                         env.DB.prepare('DELETE FROM device_commands WHERE device_key = ?').bind(device.device_key),
                         env.DB.prepare('DELETE FROM device_reading_history WHERE device_key = ?').bind(device.device_key),
-                        env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(id),
+                        env.DB.prepare('DELETE FROM device_timer WHERE device_key = ?').bind(device.device_key),
+                        env.DB.prepare(
+                            'UPDATE devices SET user_id = 0, name = ?, pair_attempts = 0, pair_locked_until = 0 WHERE id = ?'
+                        ).bind('FireEye Cihazı', id),
                     ]);
-                    return json({ success: true });
+                    return json({ success: true, released: true });
                 }
             }
 
