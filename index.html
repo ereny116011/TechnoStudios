@@ -744,7 +744,7 @@
             width: 62%;
             height: 28px;
             z-index: 4;
-            touch-action: manipulation;
+            touch-action: none;
             cursor: grab;
         }
         body.light-mode #snow-pile-canvas,
@@ -1998,13 +1998,15 @@
             const GROW_PER_SEC = 0.012;
             const DPR = Math.min(2, window.devicePixelRatio || 1);
             const LANGS = {
-                tr: { hint: 'Kardan kartopu al — sonra atmak istediğin yere tıkla', wait: 'Kar yığını biraz daha büyüsün…' },
-                en: { hint: 'Grab a snowball — then click where you want to throw it', wait: 'Let the snow pile grow a little…' },
-                es: { hint: 'Coge una bola de nieve y luego haz clic donde quieras lanzarla', wait: 'Deja que la nieve se acumule un poco más…' }
+                tr: { hint: 'Kardan kartopu al — sürükleyip bırak ya da atmak istediğin yere tıkla', wait: 'Kar yığını biraz daha büyüsün…' },
+                en: { hint: 'Grab a snowball — drag and drop it, or click where you want to throw it', wait: 'Let the snow pile grow a little…' },
+                es: { hint: 'Coge una bola de nieve — arrástrala y suéltala o haz clic donde quieras lanzarla', wait: 'Deja que la nieve se acumule un poco más…' }
             };
             let snowLevel = 0.55;
             try { const saved = parseFloat(localStorage.getItem(LEVEL_KEY)); if (isFinite(saved)) snowLevel = Math.max(0, Math.min(1, saved)); } catch (e) {}
             let holding = false;
+            let drag = null;
+            let suppressClick = false;
             let rafId = null;
             let lastTs = 0;
             let saveAcc = 0;
@@ -2145,6 +2147,7 @@
             function cancelHold(refund) {
                 if (!holding) return;
                 holding = false;
+                drag = null;
                 document.body.classList.remove('snow-holding');
                 pileCanvas.classList.remove('holding');
                 heldEl.classList.remove('show');
@@ -2338,6 +2341,18 @@
             }
             window.snowEggSync = sync;
 
+            pileCanvas.addEventListener('pointerdown', function (e) {
+                if (e.button !== undefined && e.button !== 0) return;
+                if (holding) return;
+                e.preventDefault();
+                grab(e.clientX, e.clientY);
+                if (!holding) return;
+                drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+                suppressClick = true;
+                pointer.x = e.clientX; pointer.y = e.clientY;
+                heldEl.style.transform = 'translate(' + pointer.x + 'px,' + pointer.y + 'px) rotate(-12deg)';
+                try { pileCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+            });
             pileCanvas.addEventListener('click', function (e) {
                 if (holding) return;
                 grab(e.clientX, e.clientY);
@@ -2353,9 +2368,37 @@
             });
             document.addEventListener('pointermove', function (e) {
                 pointer.x = e.clientX; pointer.y = e.clientY;
+                if (drag && e.pointerId === drag.id) {
+                    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) drag.moved = true;
+                }
                 if (holding) heldEl.style.transform = 'translate(' + pointer.x + 'px,' + pointer.y + 'px) rotate(-12deg)';
             }, { passive: true });
+            window.addEventListener('pointerup', function (e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                const d = drag;
+                drag = null;
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 80);
+                try { pileCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+                if (d.moved) {
+                    pointer.x = e.clientX; pointer.y = e.clientY;
+                    throwAt(e.clientX, e.clientY);
+                }
+            });
+            window.addEventListener('pointercancel', function (e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                drag = null;
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 80);
+                cancelHold(true);
+            });
             document.addEventListener('click', function (e) {
+                if (suppressClick) {
+                    suppressClick = false;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
                 if (!holding) return;
                 e.preventDefault();
                 e.stopPropagation();
